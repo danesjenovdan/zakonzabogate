@@ -8,3 +8,4 @@ COPY assets /usr/share/nginx/html/assets
 COPY kapica /usr/share/nginx/html/kapica
 COPY dvozivka /usr/share/nginx/html/dvozivka
 COPY kalkulator /usr/share/nginx/html/kalkulator
+COPY drobtine /usr/share/nginx/html/drobtine

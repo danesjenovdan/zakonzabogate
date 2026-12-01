@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1E1638">
+<title>Drobtine z bogatinove mize — Zakon za bogate</title>
+<meta name="description" content="Mini igra: s kapo lovi drobtine, ki padajo z bogatinove mize, izogibaj se računom in pazi na proračunsko luknjo. Referendum 6. decembra — glasuj PROTI.">
+<!-- Plausible: naloži se samo na zakonzabogate.si (ne na github.io ali localhost) -->
+<script>
+window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
+if (/(^|\.)zakonzabogate\.si$/.test(location.hostname)) {
+  var ps = document.createElement('script');
+  ps.defer = true;
+  ps.setAttribute('data-domain', 'zakonzabogate.si');
+  ps.src = 'https://plausible.lb.djnd.si/js/script.file-downloads.outbound-links.pageview-props.tagged-events.js';
+  document.head.appendChild(ps);
+}
+</script>
+<meta name="robots" content="noindex"><!-- testna objava: odstrani ob povezavi z vstopne strani -->
+<link rel="icon" href="../assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zakon za bogate">
+<meta property="og:title" content="Drobtine z bogatinove mize">
+<meta property="og:description" content="Mini igra: s kapo lovi drobtine z bogatinove mize, preden te požre proračunska luknja. Referendum 6. decembra — glasuj PROTI.">
+<meta property="og:url" content="https://zakonzabogate.si/drobtine/">
+<meta property="og:image" content="https://zakonzabogate.si/og-zakon.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="sl_SI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drobtine z bogatinove mize">
+<meta name="twitter:description" content="Mini igra: lovi drobtine z bogatinove mize, preden te požre proračunska luknja.">
+<meta name="twitter:image" content="https://zakonzabogate.si/og-zakon.png">
+<link href="../assets/css/fonts.css" rel="stylesheet">
+<link href="../assets/css/zzb.css" rel="stylesheet">
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.grain{mix-blend-mode:normal;opacity:.07}
+#g{position:fixed;left:50%;top:0;width:100vw;height:100vh;transform:translateX(-50%);overflow:hidden;background:var(--violet)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* vmesnik je narisan na širino 360 px in pomanjšan/povečan skupaj s platnom */
+#ui{position:absolute;left:0;top:0;width:360px;height:640px;transform-origin:0 0;pointer-events:none;color:var(--paper)}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;inset:0;display:none}
+#g[data-mode=play] .hud,#g[data-mode=cards] .hud,#g[data-mode=pause] .hud,#g[data-mode=dying] .hud{display:block}
+.sc{position:absolute;left:12px;top:8px;line-height:1}
+.sc small{display:block;font:700 8.5px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.sc b{display:block;font:900 27px/1 var(--disp);margin-top:2px;font-variant-numeric:tabular-nums;text-shadow:2px 2px 0 var(--ink);transform-origin:0 70%}
+.mult{position:absolute;left:50%;top:4px;width:40px;height:40px;margin-left:-20px;display:grid;place-items:center}
+.mult svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.mult circle{fill:var(--ink)}
+.mult #multRing{fill:none;stroke:var(--gold);stroke-width:4.5;stroke-dasharray:100}
+.mult b{position:relative;font:900 16px/1 var(--disp);color:var(--gold);padding-top:1px}
+.mult.x1{opacity:.5}
+.ib{position:absolute;right:10px;top:7px;width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font:900 11px/1 var(--disp);letter-spacing:.1em;padding:0 0 0 1px;pointer-events:auto;cursor:pointer}
+.ib:active{transform:scale(.9)}
+.course{position:absolute;left:12px;right:12px;top:45px;display:flex;align-items:center;gap:8px;font:700 8.5px/1 var(--text);letter-spacing:.14em;text-transform:uppercase}
+.course i{flex:1;height:4px;background:rgba(30,22,56,.5);border-radius:2px;overflow:hidden}
+.course u{display:block;height:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+.tic{display:inline-flex;font:900 11px/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.tic b{background:var(--ink);color:var(--paper);padding:.6em .7em .5em}
+.tic i{font-style:normal;padding:.6em .7em .5em;font-variant-numeric:tabular-nums;background:var(--coral);color:var(--paper)}
+#holeChip{position:absolute;left:50%;bottom:14px;margin-left:-80px;width:160px;justify-content:center;transform:rotate(-2deg)}
+#holeChip b,#holeChip i{box-shadow:0 0 0 1.5px var(--paper)}
+
+/* napoved hoda: kartuša pade (design.md §7) */
+.banner{position:absolute;left:0;right:0;top:232px;display:grid;place-items:center;opacity:0}
+.banner .kt-b{font-size:24px}
+.banner.go{animation:ban 1.9s both}
+#g[data-mode=dying] .banner,#g[data-mode=over] .banner,#g[data-mode=start] .banner{display:none}
+@keyframes ban{0%{opacity:0;transform:translateY(-60px) rotate(-5deg) scale(1.06)}16%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(14px)}}
+
+/* ---------- zasloni ---------- */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;pointer-events:auto}
+.scr.on{display:flex}
+.back2{position:absolute;left:10px;top:9px;display:inline-flex;align-items:center;gap:7px;font:700 10px/1 var(--text);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--paper);background:var(--ink);padding:6px 12px 6px 6px;border-radius:99px}
+.back2 b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--paper);color:var(--ink);font-size:13px}
+.snd{position:absolute;right:10px;top:7px}
+.snd.off{opacity:.55;text-decoration:line-through}
+
+/* začetek */
+.start{padding-top:194px;gap:11px}
+.ttl{text-align:center;font:900 55px/.9 var(--disp);text-transform:uppercase;letter-spacing:-.01em;color:var(--paper);text-shadow:3px 3px 0 var(--coral)}
+.ttl small{display:block;font-size:22px;line-height:1.15;letter-spacing:.03em;color:var(--gold);text-shadow:2px 2px 0 var(--ink);margin-top:5px}
+.how{width:320px;background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 0 0 3px var(--ink),-6px 7px 0 var(--ink);transform:rotate(-1deg)}
+.how div{display:flex;align-items:center;gap:11px;padding:6px 0;font:500 12.5px/1.25 var(--text)}
+.how div+div{border-top:2px dotted rgba(30,22,56,.3)}
+.how svg{flex:none;width:30px;height:26px}
+.how b{font-weight:700}
+.start .btn.go{font-size:17px;padding:10px 30px 10px 10px;margin-top:5px}
+.start .btn.go b{width:44px;height:44px;font-size:17px;padding-left:3px}
+.best{font:700 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);padding:6px 10px 5px;border-radius:99px}
+.best:empty{display:none}
+/* nizki zasloni */
+.short .start{padding-top:190px;gap:8px}
+.short .ttl{font-size:50px}.short .ttl small{font-size:20px;margin-top:3px}
+.short .how{padding:6px 14px}.short .how div{padding:4px 0}
+.short .start .btn.go{margin-top:2px}
+
+/* priboljški (kartice med hodi) */
+.cards{justify-content:center;gap:12px;background:rgba(30,22,56,.62)}
+.cards h2{font:900 26px/1 var(--disp);text-transform:uppercase;margin-top:10px;text-shadow:2px 2px 0 var(--ink)}
+.cards-l{display:flex;flex-direction:column;gap:13px;margin-top:6px;pointer-events:none}
+.cards-l.live{pointer-events:auto}
+.card{position:relative;display:flex;align-items:center;gap:12px;width:322px;text-align:left;border:0;cursor:pointer;background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px 12px 12px;
+  box-shadow:0 0 0 3px var(--ink),-6px 7px 0 var(--ink);animation:cin .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*.09s);transition:transform .12s,box-shadow .12s}
+@keyframes cin{0%{opacity:0;transform:translateY(60px) rotate(4deg)}}
+.card:nth-child(odd){rotate:-1deg}.card:nth-child(even){rotate:.8deg}
+.card:active{transform:translate(-4px,5px);box-shadow:0 0 0 3px var(--ink),-2px 2px 0 var(--ink)}
+.card .ci{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2.5px var(--ink)}
+.card .ci svg{width:32px;height:32px}
+.card .cx{flex:1;min-width:0}
+.card b{display:block;font:900 17px/1 var(--disp);text-transform:uppercase}
+.card em{display:block;font:500 12px/1.3 var(--text);font-style:normal;margin-top:4px;color:#3d3456}
+.card .tag{position:absolute;right:10px;top:-9px;font:700 8.5px/1 var(--text);font-style:normal;letter-spacing:.14em;text-transform:uppercase;background:var(--coral);color:var(--paper);padding:5px 7px 4px;border-radius:4px;box-shadow:0 0 0 2px var(--ink);transform:rotate(3deg)}
+.card.risk .ci{background:var(--coral)}
+.card.picked{animation:cpick .42s cubic-bezier(.2,1.5,.4,1) both}
+.card.out{animation:cout .3s ease-in both}
+@keyframes cpick{35%{transform:scale(1.07) rotate(-2deg)}100%{transform:scale(1.02)}}
+@keyframes cout{to{opacity:0;transform:translateX(-50px) rotate(-6deg)}}
+
+/* premor */
+.pause{justify-content:center;gap:16px;background:rgba(30,22,56,.78)}
+.pause h2{font:900 40px/1 var(--disp);text-transform:uppercase;margin-bottom:8px}
+.pause .btn{width:262px;justify-content:flex-start;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.btn.ghost b{background:var(--paper);color:var(--ink)}
+
+/* konec: račun */
+.over{background:var(--ink);padding:18px 0 22px;gap:13px;overflow-y:auto;touch-action:pan-y;justify-content:safe center}
+.over .kt-b{font-size:17px}
+.rc{position:relative;width:300px;background:var(--paper);color:var(--ink);padding:15px 18px 14px;border-radius:5px;box-shadow:-7px 8px 0 var(--violet);transform:rotate(-1deg);margin-top:4px}
+.over.on .rc{animation:print .7s cubic-bezier(.3,.9,.4,1) both .15s}
+@keyframes print{0%{clip-path:inset(0 -20px 100% -20px);transform:translateY(-26px) rotate(-1deg)}100%{clip-path:inset(-20px);transform:rotate(-1deg)}}
+.rc .rh{text-align:center;border-bottom:2px dashed var(--ink);padding-bottom:8px;margin-bottom:5px}
+.rc .rh b{display:block;font:900 24px/1 var(--disp);text-transform:uppercase}
+.rc .rh span{display:block;font:700 9px/1.3 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin-top:4px}
+.rl{display:flex;align-items:baseline;gap:7px;padding:3.5px 0;font:500 13.5px/1.2 var(--text)}
+.rl .d{flex:1;border-bottom:2px dotted rgba(30,22,56,.4);transform:translateY(-3px);min-width:14px}
+.rl b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.over.on .rl,.over.on .rt{animation:rin .25s both;animation-delay:calc(.5s + var(--i)*.09s)}
+@keyframes rin{0%{opacity:0;transform:translateY(-5px)}}
+.rt{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px;padding-top:8px;border-top:5px double var(--ink)}
+.rt span{font:700 10px/1.25 var(--text);letter-spacing:.12em;text-transform:uppercase}
+.rt b{font:900 40px/.9 var(--disp);font-variant-numeric:tabular-nums;text-shadow:2px 2px 0 var(--gold)}
+.stamp{position:absolute;right:-14px;top:-12px;transform:rotate(9deg);font:900 15px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);padding:7px 9px 5px;border:3.5px solid var(--coral);border-radius:7px;background:rgba(251,246,232,.9);box-shadow:inset 0 0 0 2.5px var(--paper),inset 0 0 0 4px var(--coral)}
+.over.on .stamp{animation:stamp .3s cubic-bezier(.2,1.6,.4,1) both 1.25s}
+@keyframes stamp{0%{opacity:0;transform:rotate(-6deg) scale(2.2)}}
+.rec{font:700 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:2px}
+.msg{width:306px;text-align:center;font:500 13.5px/1.4 var(--text)}
+.msg a{color:var(--gold)}
+.vote{font:900 22px/1 var(--disp);text-transform:uppercase;text-align:center}
+.vote em{font-style:normal;background:var(--gold);color:var(--ink);padding:3px 9px 1px;display:inline-block;transform:rotate(-2deg)}
+.obtn{display:flex;gap:10px;align-items:center}
+.obtn .btn{padding:8px 16px 8px 8px;font-size:12px}
+.obtn .btn b{width:32px;height:32px;font-size:15px}
+.over .lnk{font:700 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--lav);text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:2px}
+.over .copied{left:auto;right:0;transform-origin:calc(100% - 20px) 0}.over .copied::after{left:auto;right:24px}
+/* ---------- namizje: igra v okvirju, ob straneh panela ---------- */
+.side{display:none}
+.how .d{display:none}
+body.desk{background:var(--cream)}
+body.desk .grain{mix-blend-mode:multiply;opacity:.13}
+body.desk #g{border-radius:26px;box-shadow:0 0 0 4px var(--ink),-12px 14px 0 var(--ink)}
+body.desk #g[data-mode=play] #c{cursor:none}
+body.desk .back2{display:none}
+body.desk .how .m{display:none} body.desk .how .d{display:inline}
+body.desk .side{display:flex;position:fixed;top:0;bottom:0;flex-direction:column;justify-content:center;color:var(--ink);
+  width:min(350px,calc(50vw - var(--gw)/2 - 76px));user-select:none}
+.side-in{display:flex;flex-direction:column;gap:16px;flex:none}
+.side.l .side-in{align-items:flex-start;transform-origin:100% 50%}
+.side.r .side-in{transform-origin:0 50%}
+.side.l{right:calc(50% + var(--gw)/2 + 46px)}
+body.desk .side.l{width:auto;max-width:min(350px,calc(50vw - var(--gw)/2 - 76px))}
+.side.r{left:calc(50% + var(--gw)/2 + 40px)}
+.s-logo{display:block;width:118px;transform:rotate(-8deg);filter:drop-shadow(-5px 6px 0 rgba(30,22,56,.35));margin:0 0 4px -6px;transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.s-logo:hover{transform:rotate(-4deg) scale(1.05)}
+.s-logo img{display:block;width:100%}
+.s-h{font-size:clamp(34px,3.5vw,52px);line-height:.92;margin-top:2px}
+.s-h em{display:block;font-style:normal;font-size:.5em;line-height:1.1;color:var(--violet);margin-top:6px;letter-spacing:.01em}
+.s-p{font-size:15.5px;line-height:1.45;color:#3d3456;max-width:32ch}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;font:500 13.5px/1.2 var(--text);margin:2px 0 4px}
+.keys div{display:contents}
+.keys span{display:flex;gap:6px}
+kbd{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:var(--paper);box-shadow:0 0 0 2.5px var(--ink),-3px 4px 0 var(--ink);font:900 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em}
+.s-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.s-btns .btn.share{padding:8px 16px 8px 8px;font-size:12px;box-shadow:-3px 4px 0 rgba(30,22,56,.45)}
+.s-btns .btn.share b{width:28px;height:28px;font-size:15px}
+.s-btns .sndb{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--text);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px 10px 10px;border-radius:99px;border:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:pointer}
+.s-btns .sndb b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:14px}
+.s-btns .sndb:hover{background:var(--paper)} .s-btns .sndb.off b{background:var(--muted)}
+/* jedilni list (legenda) */
+.menu{background:var(--paper);border-radius:8px;padding:15px 18px 14px;box-shadow:0 0 0 3px var(--ink),-8px 10px 0 var(--ink);transform:rotate(.8deg)}
+.menu-h{text-align:center;border-bottom:5px double var(--ink);padding-bottom:9px;margin-bottom:4px}
+.menu-h b{display:block;font:900 23px/1 var(--disp);text-transform:uppercase}
+.menu-h span{display:block;font:700 9.5px/1.3 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin-top:4px}
+.menu h3{font:700 9.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:10px 0 3px}
+.menu h3.bad{color:var(--coral)}
+.menu ul{list-style:none;padding:0;margin:0}
+.menu li{display:flex;align-items:center;gap:8px;font:500 13px/1.2 var(--text);padding:1px 0}
+.menu li+li{border-top:2px dotted rgba(30,22,56,.22)}
+.menu canvas{flex:none;width:32px;height:32px}
+.menu li b{font-weight:700;white-space:nowrap}
+.menu li span{color:#4b4263}
+.menu li i{margin-left:auto;font:900 14px/1 var(--disp);font-style:normal}
+.menu .bg{background:var(--violet);border-radius:8px;margin:0 -6px;padding:0 6px}
+.menu .bg li{color:var(--paper)} .menu .bg li span{color:#d9d1fb} .menu .bg li+li{border-top-color:rgba(251,246,232,.25)}
+.mine h3{font:700 10px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;margin:6px 0 9px}
+.mine ul{list-style:none;padding:0 0 4px 2px;margin:0;display:flex;flex-wrap:wrap;gap:11px}
+.mine li{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2.5px var(--ink);animation:pin .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pin{0%{transform:scale(.4)}}
+.mine li i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--gold)}
+.mine li.risk i{background:var(--coral)}
+.mine li svg{width:22px;height:22px}
+.mine li b{position:absolute;right:-7px;bottom:-5px;font:900 10px/1 var(--disp);background:var(--ink);color:var(--paper);border-radius:99px;padding:3px 5px 2px}
+.mine li.none{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;font:500 13px/1.3 var(--text);color:var(--muted);animation:none}
+.s-rec{font:700 11px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.s-rec:empty{display:none}
+.s-ref{align-self:flex-start;font:700 11px/1 var(--text);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);border-radius:99px;padding:9px 14px 8px}
+.s-ref em{font-style:normal;color:var(--gold)}
+@media (max-height:740px){.s-p{display:none}.menu li span{display:none}.menu canvas{width:27px;height:27px}.s-logo{width:96px}.s-ref{display:none}}
+noscript{position:fixed;inset:0;display:grid;place-items:center;color:var(--paper);padding:30px;text-align:center}
+</style>
+</head>
+<body>
+<noscript>Za igro potrebuješ JavaScript.</noscript>
+<aside class="side l"><div class="side-in">
+  <a class="s-logo" href="../" aria-label="Zakon za bogate"><img src="../assets/logo.svg" alt="Zakon za bogate"></a>
+  <div class="kt"><div class="kt-b">Mini igra</div></div>
+  <p class="s-h disp">Drobtine<em>z bogatinove mize</em></p>
+  <p class="s-p">Zgoraj se mastijo, spodaj loviš drobtine. Medtem luknja v proračunu žre socialno državo, na koncu pa še tebe.</p>
+  <div class="keys">
+    <div><span><kbd>←</kbd><kbd>→</kbd></span>ali miška: premikanje</div>
+    <div><span><kbd>Preslednica</kbd></span>začni igro</div>
+    <div><span><kbd>P</kbd></span>premor</div>
+  </div>
+  <div class="s-btns">
+    <a class="back" href="../"><b>←</b><span>Vse izkušnje</span></a>
+    <button class="sndb" type="button" data-snd><b>♪</b><span data-sndl>Zvok</span></button>
+    <div class="share-wrap">
+      <button class="btn share plausible-event-name=Povej+naprej" type="button" data-share><b>↗</b><span>Deli</span></button>
+      <div class="copied" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div></aside>
+<div id="g" data-mode="start">
+  <canvas id="c"></canvas>
+  <div id="ui">
+
+    <div class="hud">
+      <div class="sc"><small>Točke</small><b id="score">0</b></div>
+      <div class="mult x1" id="mult"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/><circle id="multRing" cx="22" cy="22" r="17" pathLength="100"/></svg><b id="multN">×1</b></div>
+      <button class="ib" id="pauseB" type="button" aria-label="Premor">II</button>
+      <div class="course"><span id="courseL"></span><i><u id="courseBar"></u></i></div>
+      <span class="tic" id="holeChip"><b>Luknja</b><i>▼&nbsp;<span id="holeN">0</span>&nbsp;mio&nbsp;€</i></span>
+    </div>
+    <div class="banner" id="banner"><div class="kt"><div class="kt-b"><span id="banT"></span><small id="banS"></small></div></div></div>
+
+    <!-- začetek -->
+    <section class="scr start on" id="sStart">
+      <a class="back2" href="../"><b>←</b>Vse izkušnje</a>
+      <button class="ib snd" type="button" data-snd aria-label="Zvok">♪</button>
+      <h1 class="ttl">Drobtine<small>z bogatinove mize</small></h1>
+      <div class="how">
+        <div><svg viewBox="-16 -14 32 28"><path d="M-12 -1 C-12 14 12 14 12 -1 Z" fill="#B3A2F0" stroke="#1E1638" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="0" cy="-1" rx="12" ry="2.6" fill="#1E1638"/><path d="M-5 -8 l3 -3 4 1 1 4 -4 2z" fill="#F2C64A" stroke="#1E1638" stroke-width="1.4" stroke-linejoin="round"/></svg><span><b class="m">Vleci levo in desno</b><b class="d">Premikaj z miško ali puščicama</b> ter s kapo lovi drobtine. Daljši niz, več točk.</span></div>
+        <div><svg viewBox="-16 -14 32 28"><path d="M-8 -12 H8 V9 L5.3 12 L2.7 9 L0 12 L-2.7 9 L-5.3 12 L-8 9 Z" fill="#FBF6E8" stroke="#1E1638" stroke-width="2.2" stroke-linejoin="round"/><rect x="-8" y="-12" width="16" height="6" fill="#E5603A" stroke="#1E1638" stroke-width="2.2"/><path d="M-4.5 -1 H4.5 M-4.5 3.5 H2" stroke="#1E1638" stroke-width="1.8"/></svg><span><b>Računi, vilice in ogorki</b> niso zate. Izogni se jim.</span></div>
+        <div><svg viewBox="-16 -14 32 28"><rect x="-15" y="-9" width="30" height="20" fill="#1E1638"/><path d="M-7 -9 H7 L3 -5 L7 -1 L3 3 L7 7 L3 11 H-3 L-7 7 L-3 3 L-7 -1 L-3 -5 Z" fill="#E2EAF1"/><rect x="-7" y="-10.5" width="14" height="3" fill="#1E1638"/></svg><span><b>Luknja žre socialno državo.</b> Ko ti zmanjka tal, požre še tebe.</span></div>
+      </div>
+      <button class="btn go plausible-event-name=Drobtine+igraj" id="playB" type="button"><b>▶</b>Igraj</button>
+      <p class="best" id="bestStart"></p>
+    </section>
+
+    <!-- priboljški -->
+    <section class="scr cards" id="sCards">
+      <div class="kt"><div class="kt-b" id="cardsK">Hod končan</div></div>
+      <h2>Izberi priboljšek</h2>
+      <div class="cards-l" id="cardsL"></div>
+    </section>
+
+    <!-- premor -->
+    <section class="scr pause" id="sPause">
+      <h2>Premor</h2>
+      <button class="btn go" id="resumeB" type="button"><b>▶</b>Nadaljuj</button>
+      <button class="btn ghost" type="button" data-snd><b>♪</b><span data-sndl>Zvok: vklopljen</span></button>
+      <a class="btn ghost" href="../"><b>←</b>Vse izkušnje</a>
+    </section>
+
+    <!-- konec -->
+    <section class="scr over" id="sOver">
+      <div class="kt"><div class="kt-b">Luknja te je požrla</div></div>
+      <div class="rc">
+        <div class="rh"><b>Račun</b><span>Drobtine z bogatinove mize</span></div>
+        <div class="rl" style="--i:0"><span>Ulovljene drobtine</span><i class="d"></i><b id="rCaught">0</b></div>
+        <div class="rl" style="--i:1"><span>Najdaljši niz</span><i class="d"></i><b id="rStreak">0</b></div>
+        <div class="rl" style="--i:2"><span>Plačani računi</span><i class="d"></i><b id="rBills">0</b></div>
+        <div class="rl" style="--i:3"><span>Zadnji hod</span><i class="d"></i><b id="rCourse">–</b></div>
+        <div class="rl" style="--i:4"><span>Luknja v proračunu</span><i class="d"></i><b>1.195&nbsp;mio&nbsp;€</b></div>
+        <div class="rt" style="--i:5"><span>Tvoje<br>točke</span><b id="rScore">0</b></div>
+        <div class="stamp">Plačaš ti</div>
+      </div>
+      <p class="rec" id="rRec"></p>
+      <p class="msg">Loviš lahko še tako pridno: ko bogati dobijo olajšave, luknjo v proračunu plačamo vsi. Interventni zakon bo javne finance v letu 2027 po oceni <a href="https://www.fs-rs.si/analiza-javnofinancnih-ucinkov-zakona-o-interventnih-ukrepih-za-razvoj-slovenije/" target="_blank" rel="noopener">Fiskalnega sveta</a> stal 1.195&nbsp;mio&nbsp;€.</p>
+      <p class="vote">6. decembra glasuj <em>PROTI</em></p>
+      <div class="obtn">
+        <button class="btn go plausible-event-name=Drobtine+se+enkrat" id="againB" type="button"><b>↻</b>Še enkrat</button>
+        <div class="share-wrap">
+          <button class="btn ghost share plausible-event-name=Povej+naprej" type="button" data-share><b>↗</b><span>Deli</span></button>
+          <div class="copied" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <a class="lnk" href="../">Vse izkušnje</a>
+    </section>
+  </div>
+</div>
+<aside class="side r"><div class="side-in">
+  <div class="menu">
+    <div class="menu-h"><b>Jedilni list</b><span>Kaj pada z mize</span></div>
+    <h3>Zate</h3>
+    <ul>
+      <li><canvas data-it="crumb"></canvas><b>Drobtina</b><i>+1</i></li>
+      <li><canvas data-it="chunk"></canvas><b>Skorjica</b><i>+5</i></li>
+      <li><canvas data-it="coin"></canvas><b>Cekin</b><i>+20</i></li>
+    </ul>
+    <h3 class="bad">Pasti</h3>
+    <ul class="bg">
+      <li><canvas data-it="fork"></canvas><b>Vilice</b><span>za hip te omamijo</span></li>
+      <li><canvas data-it="cigar"></canvas><b>Ogorek</b><span>skrči ti kapo</span></li>
+      <li><canvas data-it="bill"></canvas><b>Račun</b><span>plačaš ti, luknja zraste</span></li>
+    </ul>
+    <h3>Dodatki</h3>
+    <ul>
+      <li><canvas data-it="pu:magnet"></canvas><b>Magnet</b><span>privlači drobtine</span></li>
+      <li><canvas data-it="pu:xxl"></canvas><b>Kapa XXL</b><span>širša kapa</span></li>
+      <li><canvas data-it="pu:umb"></canvas><b>Dežnik</b><span>odbije eno past</span></li>
+      <li><canvas data-it="pu:strike"></canvas><b>Stavka</b><span>luknja miruje</span></li>
+      <li><canvas data-it="pu:insp"></canvas><b>Inšpekcija</b><span>dež cekinov</span></li>
+      <li><canvas data-it="pu:patch"></canvas><b>Pravičen davek</b><span>krpa luknjo</span></li>
+    </ul>
+  </div>
+  <div class="mine"><h3>Tvoji priboljški</h3><ul id="perkL"></ul></div>
+  <p class="s-rec" id="bestSide"></p>
+  <span class="s-ref">Referendum 6. 12. · glasuj <em>PROTI</em></span>
+</div></aside>
+<div class="grain" aria-hidden="true"></div>
+
+<script src="../assets/js/druzina.js"></script>
+<script src="../assets/js/zzb.js"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   DROBTINE Z BOGATINOVE MIZE — mini igra
+   Nastavitve za uravnoteženje: HODI (hodi), PERKS (priboljški), PU (dodatki), SAY (replike).
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const C={paper:'#FBF6E8',ink:'#1E1638',hat:'#141118',violet:'#4632B5',violet2:'#5240C4',lav:'#B3A2F0',gold:'#EDB92E',gold2:'#F2C64A',coral:'#E5603A',ledger:'#E2EAF1',ledger2:'#C2D1DF'};
+const W=360, TABLE_Y=150, RIM=78, GROUND=96;
+const GMIN=56, EAT=W-GMIN;          // ko je tal manj kot GMIN, te luknja požre
+const HOLE_MIO=1195;                 // polna luknja = ocena Fiskalnega sveta za 2027 (mio €)
+const BITE=10, DUR=22;               // en ugriz (px), trajanje hoda (s)
+const MT=[0,10,25,45,70,100];          // pragovi niza za množilnik ×1 … ×6
+let H=640,S=1,DPR=1,FLOOR_Y=544,gLeft=0;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[(Math.random()*a.length)|0];
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const g=$('g'), ui=$('ui'), cv=$('c'), mainCtx=cv.getContext('2d');
+let ctx=mainCtx;
+const DESK=matchMedia('(min-width:1000px) and (min-height:560px)');
+
+/* ---------- hodi ---------- */
+const HODI=[
+  {n:'Aperitiv',   rate:2.2, bad:0,   w:{crumb:10,chunk:1,coin:0},  bw:{fork:1},                say:'Dober tek. Nam.'},
+  {n:'Predjed',    rate:2.6, bad:.12, w:{crumb:10,chunk:2,coin:.3}, bw:{fork:2,bill:1},              say:'Kar postrezite si. S tal.'},
+  {n:'Juha',       rate:3.0, bad:.14, w:{crumb:10,chunk:2,coin:.4}, bw:{fork:2,bill:1},         say:'Bogastvo kaplja navzdol. Počakajte.', sway:2.2},
+  {n:'Glavna jed', rate:3.5, bad:.18, w:{crumb:10,chunk:3,coin:.5}, bw:{fork:2,bill:2,cigar:1}, say:'Trdo delo se splača!'},
+  {n:'Sladica',    rate:4.0, bad:.22, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:2,cigar:2}, say:'Račun pošljite kar dol.'},
+  {n:'Digestiv',   rate:4.4, bad:.26, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:3,cigar:2}, say:'Še malo potrpite.'},
+];
+const ROM=['','II','III','IV','V','VI','VII','VIII','IX','X'];
+function hod(i){
+  if(i<HODI.length) return HODI[i];
+  const L=i-HODI.length+1, b=HODI[HODI.length-1];
+  return {n:'Repete'+(ROM[L-1]?' '+ROM[L-1]:' '+L), rate:Math.min(6.5,b.rate+.3*L), bad:Math.min(.4,b.bad+.02*L), w:b.w, bw:b.bw, say:pick(['Še en krog!','Prinesite še.','Mi imamo čas.','Na zdravje!']), sway:L%2?1.8:1};
+}
+const speedNow=()=>clamp(150+17*st.course,150,330);
+const holeRate=()=>EAT*(.0050+.0010*st.course)*P.holeRate;   // px/s
+
+/* ---------- predmeti, ki padajo ---------- */
+const DEF={
+  crumb:{r:5,sp:1,sway:5,pts:1}, chunk:{r:9,sp:1.1,sway:2,pts:5}, coin:{r:10,sp:1.28,sway:0,pts:20},
+  fork:{r:11,sp:1.25,sway:0,bad:1}, cigar:{r:9,sp:1,sway:4,bad:1}, bill:{r:12,sp:.62,sway:22,bad:1},
+  pu:{r:14,sp:.58,sway:14},
+};
+const SAY={
+  hit:['Ups.','Pazite malo!','Oprostite. No, saj ne.'],
+  bill:['Hvala, ker ste plačali.','Račun plačate vi.','Na vaš račun!'],
+  lvl:['Priden!','Vidite? Deluje!','Kar tako naprej.','Trdo delo se splača!'],
+  bite:['Luknja? Kakšna luknja?','To ni naša luknja.','Zategnite pas.'],
+};
+
+/* ---------- ikone (priboljški in dodatki) ---------- */
+const ICO={
+  magnet:{p:'M-8 -9 H-3 V1 A3 3 0 0 0 3 1 V-9 H8 V1 A8 8 0 0 1 -8 1 Z M-8.5 -5.6 H-2.5 V-4.2 H-8.5 Z M2.5 -5.6 H8.5 V-4.2 H2.5 Z',eo:1},
+  cap:{p:'M-10 -4 H7 L11.5 -6 V-2.5 L8.5 -1.5 Q7 8 -1 8 Q-9 8 -10 -4 Z'},
+  pct:{p:'M-8 -5 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M-6 -5 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 Z M1.2 5 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M3.2 5 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 Z M5 -9.5 L8 -8 L-5 9.5 L-8 8 Z',eo:1},
+  umbrella:{p:'M-10 0 A10 10 0 0 1 10 0 Z M-1 0 H1 V7 A3.5 3.5 0 0 1 -6 7 H-4 A1.5 1.5 0 0 0 -1 7 Z'},
+  sign:{p:'M-9 -10 H9 V2 H1.3 V10.5 H-1.3 V2 H-9 Z M-6 -7 H6 V-5.4 H-6 Z M-6 -3 H3 V-1.4 H-6 Z',eo:1},
+  lens:{p:'M-9.5 -2 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0 Z M-6.5 -2 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M2.6 4.8 L4.8 2.6 L10.5 8.3 L8.3 10.5 Z',eo:1},
+  coin:{p:'M-9.5 0 a9.5 9.5 0 1 0 19 0 a9.5 9.5 0 1 0 -19 0 Z M-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 Z M-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z',eo:1},
+  net:{p:'M-10 -7 H10 V-5 H-10 Z M-10 -1 H10 V1 H-10 Z M-10 5 H10 V7 H-10 Z M-7 -10 H-5 V10 H-7 Z M-1 -10 H1 V10 H-1 Z M5 -10 H7 V10 H5 Z'},
+  par:{t:'§'},
+  helmet:{p:'M-9 2 A9 9 0 0 1 9 2 Z M-11.5 3 H11.5 V6.5 H-11.5 Z'},
+  toast:{p:'M-8 8 V-2 Q-8 -9 -2.5 -9 H2.5 Q8 -9 8 -2 V8 Z'},
+  spark:{p:'M0 -11 Q1.6 -1.6 11 0 Q1.6 1.6 0 11 Q-1.6 1.6 -11 0 Q-1.6 -1.6 0 -11 Z'},
+  clock:{p:'M-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M-1.1 -5.5 H1.1 V-1.1 H5 V1.1 H-1.1 Z',eo:1},
+  card:{p:'M-10.5 -7 H10.5 V7 H-10.5 Z M-10.5 -4 H10.5 V-1 H-10.5 Z M-7.5 2.5 H-1.5 V4.5 H-7.5 Z',eo:1},
+  flag:{p:'M-8 -10.5 H-5.8 V10.5 H-8 Z M-5.8 -9.5 H9 L5 -4.5 L9 .5 H-5.8 Z'},
+};
+for(const k in ICO) if(ICO[k].p) ICO[k].P=new Path2D(ICO[k].p);
+function drawIco(k,col,sc){
+  const i=ICO[k]; ctx.save(); ctx.scale(sc,sc); ctx.fillStyle=col;
+  if(i.P) ctx.fill(i.P,i.eo?'evenodd':'nonzero');
+  else{ctx.font='900 20px Archivo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,0,1.5);}
+  ctx.restore();
+}
+const icoSvg=(k,col)=>{const i=ICO[k];return `<svg viewBox="-13 -13 26 26" aria-hidden="true">${i.p?`<path d="${i.p}" fill="${col}" fill-rule="${i.eo?'evenodd':'nonzero'}"/>`:`<text x="0" y="7" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="20" fill="${col}">${i.t}</text>`}</svg>`;};
+
+/* ---------- priboljški: izbira ene od treh kartic po vsakem hodu ---------- */
+const PERKS=[
+  {k:'cap',  n:'Globlja kapa',      d:'Kapa je za petino širša.',                            ico:'cap',     max:4, f(){P.capMul+=.2}},
+  {k:'mag',  n:'Lepljiva podloga',  d:'Drobtine v bližini same zdrsnejo v kapo.',            ico:'magnet',  max:3, f(){P.magR+=28}},
+  {k:'union',n:'Sindikat',          d:'Niz zdrži dlje, preden se pretrga.',                  ico:'flag',    max:3, f(){P.comboT+=.9}},
+  {k:'coin', n:'Zlati zob',         d:'Cekini padajo pogosteje in štejejo dvojno.',          ico:'coin',    max:2, f(){P.coinMul*=2;P.coinW+=.6}},
+  {k:'umb',  n:'Dežnik v žepu',     d:'Vsak hod začneš z dežnikom, ki odbije eno past.',     ico:'umbrella',max:2, f(){P.startShield++}},
+  {k:'net',  n:'Socialna mreža',    d:'Ko te luknja prvič požre, te mreža vrže nazaj ven.',  ico:'net',     max:1, f(){P.net=1}},
+  {k:'tax',  n:'Davčna reforma',    d:'Luknja se takoj zmanjša in odslej raste počasneje.',  ico:'pct',     max:3, f(){P.holeRate*=.86;shrink(.12)}},
+  {k:'law',  n:'Odvetnik',          d:'Vsak ulovljen račun izkoplje pol manjšo luknjo.',     ico:'par',     max:2, f(){P.billMul*=.5}},
+  {k:'helm', n:'Čelada',            d:'Po udarcu z vilicami si prej spet na nogah.',         ico:'helmet',  max:2, f(){P.stunMul*=.5}},
+  {k:'crumb',n:'Debelejše drobtine',d:'Vsaka drobtina šteje točko več.',                     ico:'toast',   max:3, f(){P.crumb+=1}},
+  {k:'luck', n:'Srečna roka',       d:'Z mize pogosteje pade kaj koristnega.',               ico:'spark',   max:2, f(){P.puRate*=1.4}},
+  {k:'ot',   n:'Nadure',            d:'Vse točke ×1,5. Luknja raste petino hitreje.',        ico:'clock',   max:2, risk:1, f(){P.scoreMul*=1.5;P.holeRate*=1.2}},
+  {k:'loan', n:'Hitri kredit',      d:'Takoj dobiš 300 točk. Luknja takoj zraste.',          ico:'card',    max:9, risk:1, f(){addScore(300,true);bite(EAT*.11,null,true)}},
+];
+/* ---------- dodatki, ki padejo z mize ---------- */
+const PU={
+  magnet:{n:'Magnet',        ico:'magnet',  w:3,   f(){st.magnet=8}},
+  xxl:   {n:'Kapa XXL',      ico:'cap',     w:3,   f(){st.xxl=10;st.burn=0}},
+  patch: {n:'Pravičen davek',ico:'pct',     w:0,   f(){shrink(.045);say('To je pekel za bogate!',2.4,true)}},
+  umb:   {n:'Dežnik',        ico:'umbrella',w:2.5, f(){st.shield=Math.min(3,st.shield+1)}},
+  strike:{n:'Stavka',        ico:'sign',    w:2,   f(){st.slow=6;say('Kdo bo pa zdaj delal?',2.4,true)}},
+  insp:  {n:'Inšpekcija',    ico:'lens',    w:1.5, f(){st.frenzy=5;say('Mi smo samo na kosilu.',2.4,true)}},
+};
+
+/* ---------- stanje ---------- */
+const st={mode:'start',rt:0,rayA:0};
+let P={}, items=[], parts=[], floats=[], queue=[], capFly=null, die=null, cfg=HODI[0];
+const pl={x:180,tx:180,tilt:0,sq:0,sqv:0,hw:32,hop:0,face:1,step:0,gone:false};
+let best=0; try{best=+localStorage.getItem('zzbDrobtineRekord')||0}catch(e){}
+function reset(){
+  Object.assign(st,{score:0,disp:0,caught:0,streak:0,bestStreak:0,mult:1,streakT:0,course:0,courseT:0,spawnOn:false,clearT:0,
+    holeL:0,holeR:0,tL:0,tR:0,pending:0,warn:null,shake:0,hitStop:0,flash:0,
+    slow:0,frenzy:0,frenzyT:0,magnet:0,xxl:0,shield:0,burn:0,stun:0,wipe:0,
+    drizzle:1,patT:2,puT:9,tax:[],bills:0,moved:0,bub:null,bubCd:0,laugh:0,scB:0,muB:0,hoB:0,perks:0});
+  P={capMul:1,magR:0,comboT:2.6,coinMul:1,coinW:0,startShield:0,net:0,holeRate:1,billMul:1,stunMul:1,crumb:0,puRate:1,scoreMul:1,n:{}};
+  items=[];parts=[];floats=[];queue=[];capFly=null;die=null;
+  if(typeof perkUI==='function'&&$('perkL')) perkUI();
+  Object.assign(pl,{x:180,tx:180,tilt:0,sq:0,sqv:0,hw:32,hop:0,face:1,gone:false});
+}
+reset();
+function setMode(m){st.mode=m;g.dataset.mode=m;}
+
+/* ---------- velikost ---------- */
+function resize(){
+  const vw=innerWidth, vh=innerHeight;
+  const desk=DESK.matches, pad=desk?30:0, ah=vh-2*pad;                // na namizju ostane okoli igre rob
+  const gw=Math.min(vw,ah/1.7,560), gh=Math.min(ah,gw*2.25);
+  document.body.classList.toggle('desk',desk); document.documentElement.style.setProperty('--gw',gw+'px');
+  g.style.width=gw+'px'; g.style.height=gh+'px'; g.style.top=((vh-gh)/2)+'px';
+  S=gw/W; H=gh/S; DPR=Math.min(window.devicePixelRatio||1,2.5); FLOOR_Y=H-GROUND; gLeft=(vw-gw)/2;
+  cv.width=Math.round(gw*DPR); cv.height=Math.round(gh*DPR);
+  ui.style.height=H+'px'; ui.style.transform='scale('+S+')'; ui.classList.toggle('short',H<660);
+  SPR.forEach(bake); fitSides();
+}
+
+/* ---------- liki: družina kapitalistov (druzina.js) in pogrinjek, pretvorjeni v sličice ---------- */
+const BG='#4C3ABC', SPR=[];
+function sprite(inner,vb,scale){
+  const s={vb,scale,cv:null,img:null};
+  const img=new Image();
+  img.onload=()=>{s.img=img;bake(s);};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${inner}</svg>`);
+  SPR.push(s); return s;
+}
+function bake(s){
+  if(!s.img) return;
+  const k=s.scale*S*DPR, c=document.createElement('canvas');
+  c.width=Math.max(1,Math.ceil(s.vb[2]*k)); c.height=Math.max(1,Math.ceil(s.vb[3]*k));
+  c.getContext('2d').drawImage(s.img,0,0,c.width,c.height); s.cv=c;
+}
+function drawSpr(s,x,y,rot,sx,sy){
+  if(!s.cv) return;
+  ctx.save(); ctx.translate(x,y); if(rot)ctx.rotate(rot); ctx.scale(sx||1,sy||1);
+  ctx.drawImage(s.cv,s.vb[0]*s.scale,s.vb[1]*s.scale,s.vb[2]*s.scale,s.vb[3]*s.scale); ctx.restore();
+}
+const outl=(m,w)=>`<g stroke="${BG}" stroke-width="${w}" stroke-linejoin="round">${m}</g>${m}`;
+const pc=pal('sil',BG); pc.band=C.coral; pc.cigTip=C.coral;
+let faM=father(pc); const hatM=(faM.match(/<g class="fhat">[\s\S]*?<\/g>/)||[''])[0]; faM=faM.replace(hatM,'');
+const glass=x=>`<g transform="translate(${x} 0)"><path d="M-5.5 -21 H5.5 Q5.5 -10.5 0 -10.5 Q-5.5 -10.5 -5.5 -21 Z"/><rect x="-.9" y="-11" width="1.8" height="10"/><rect x="-4.5" y="-1.6" width="9" height="1.6"/></g>`;
+const dishM=`<g fill="${C.hat}">
+  <path transform="translate(58 0)" d="M-4.5 0 V-17 Q-4.5 -21 -1.6 -23 V-32 H1.6 V-23 Q4.5 -21 4.5 -17 V0 Z"/>${glass(126)}${glass(232)}
+  <g transform="translate(178 0)"><ellipse cx="0" cy="-2.5" rx="27" ry="2.8"/><ellipse cx="-2" cy="-12" rx="17" ry="10"/><path d="M10 -16 L22 -25 a3.4 3.4 0 1 1 3 4 L15 -9 Z"/></g>
+  <g transform="translate(290 0)"><rect x="-7" y="-2" width="14" height="2"/><rect x="-1.2" y="-22" width="2.4" height="21"/><path d="M-13 -24 Q-13 -16 0 -16 Q13 -16 13 -24 H10.6 Q10.6 -18.4 0 -18.4 Q-10.6 -18.4 -10.6 -24 Z"/><rect x="-13.6" y="-33" width="3.6" height="10"/><rect x="-1.8" y="-36" width="3.6" height="14"/><rect x="10" y="-33" width="3.6" height="10"/></g></g>`;
+const flameM=`<g fill="${C.gold}"><ellipse cx="278.2" cy="-37" rx="2" ry="3.6"/><ellipse cx="290" cy="-40" rx="2" ry="3.6"/><ellipse cx="301.8" cy="-37" rx="2" ry="3.6"/></g>`;
+const SF=sprite(outl(faM,14),[-125,-535,300,550],.30), SH=sprite(outl(hatM,14),[-90,-525,180,135],.30),
+      SM=sprite(outl(mother(pc),14),[-125,-520,250,530],.27), SS=sprite(outl(son(pc),12),[-65,-330,130,340],.27),
+      SD=sprite(outl(daughter(pc),12),[-80,-300,160,310],.27), SP=sprite(outl(poodle(pc),10),[-105,-178,215,190],.26),
+      SDI=sprite(outl(dishM,3.4)+flameM,[0,-50,360,54],1);
+const FAM=[{s:SM,x:88,dy:58,ph:0,m:0},{s:SF,x:180,dy:64,ph:1.7,m:0,dad:1},{s:SS,x:262,dy:30,ph:3.1,m:0},{s:SD,x:318,dy:24,ph:4.4,m:0},{s:SP,x:30,dy:0,ph:5.2,m:0}];
+function munchNear(x){let b=FAM[0];for(const f of FAM)if(Math.abs(f.x-x)<Math.abs(b.x-x))b=f;b.m=1;}
+
+/* ---------- zvok (sintetiziran, brez datotek) ---------- */
+const AU={c:null,g:null,nb:null,on:true};
+try{AU.on=localStorage.getItem('zzbZvok')!=='0'}catch(e){}
+function auInit(){
+  if(AU.c){if(AU.c.state==='suspended')AU.c.resume();return;}
+  try{
+    const A=window.AudioContext||window.webkitAudioContext; AU.c=new A();
+    AU.g=AU.c.createGain(); AU.g.gain.value=.55; AU.g.connect(AU.c.destination);
+    const b=AU.c.createBuffer(1,AU.c.sampleRate*.7,AU.c.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; AU.nb=b;
+  }catch(e){AU.c=null}
+}
+function tone(f,d,o){
+  if(!AU.on||!AU.c)return; o=o||{};
+  const t=AU.c.currentTime+(o.at||0), os=AU.c.createOscillator(), gn=AU.c.createGain(), v=o.v||.16;
+  os.type=o.type||'triangle'; os.frequency.setValueAtTime(f,t); if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  gn.gain.setValueAtTime(.0001,t); gn.gain.linearRampToValueAtTime(v,t+.006); gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+  os.connect(gn); gn.connect(AU.g); os.start(t); os.stop(t+d+.03);
+}
+function noise(d,o){
+  if(!AU.on||!AU.c)return; o=o||{};
+  const t=AU.c.currentTime+(o.at||0), s=AU.c.createBufferSource(), f=AU.c.createBiquadFilter(), gn=AU.c.createGain();
+  s.buffer=AU.nb; f.type=o.type||'lowpass'; f.frequency.value=o.f||800;
+  gn.gain.setValueAtTime(o.v||.2,t); gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f); f.connect(gn); gn.connect(AU.g); s.start(t); s.stop(t+d+.02);
+}
+const midi=n=>440*Math.pow(2,(n-69)/12), PENTA=[0,2,4,7,9];
+const SFX={
+  catch(streak,lvl){const i=clamp(streak-MT[lvl-1],0,14);tone(midi(62+lvl*2+12*Math.floor(i/5)+PENTA[i%5]),.11,{v:.15});noise(.03,{v:.06,f:2600,type:'highpass'});},
+  chunk(){tone(midi(57),.12,{v:.14,type:'square',to:midi(64)});},
+  coin(){tone(1319,.07,{type:'square',v:.08});tone(1976,.26,{type:'square',v:.08,at:.06});},
+  thud(){tone(150,.26,{type:'sawtooth',v:.22,to:48});noise(.16,{v:.22,f:500});},
+  bill(){tone(880,.08,{type:'square',v:.1});tone(622,.08,{type:'square',v:.1,at:.08});tone(415,.24,{type:'square',v:.1,at:.16});noise(.2,{v:.15,f:300,at:.16});},
+  bite(){noise(.42,{v:.38,f:190});tone(72,.36,{type:'sine',v:.32,to:38});noise(.07,{v:.2,f:1800,type:'highpass'});},
+  warn(){tone(196,.09,{type:'square',v:.05});},
+  pu(){[523,659,784,1047].forEach((f,i)=>tone(f,.14,{v:.13,at:i*.07}));},
+  lvl(l){tone(midi(69+l*2),.09,{v:.14});tone(midi(76+l*2),.2,{v:.14,at:.08});},
+  lose(){tone(330,.2,{v:.08,to:160});},
+  block(){tone(700,.12,{type:'square',v:.09,to:1200});noise(.08,{v:.12,f:2000,type:'highpass'});},
+  pick(){noise(.07,{v:.3,f:900});tone(784,.2,{v:.14,at:.03});tone(1175,.3,{v:.12,at:.11});},
+  course(){[392,523,659].forEach((f,i)=>tone(f,.16,{v:.11,at:i*.09}));},
+  die(){tone(420,1,{type:'sawtooth',v:.2,to:36});noise(.7,{v:.5,f:260,at:.5});tone(55,.7,{type:'sine',v:.4,to:30,at:.5});},
+};
+const vib=p=>{try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
+function sndUI(){
+  document.querySelectorAll('[data-snd]').forEach(b=>b.classList.toggle('off',!AU.on));
+  document.querySelectorAll('[data-sndl]').forEach(s=>s.textContent='Zvok: '+(AU.on?'vklopljen':'izklopljen'));
+}
+document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>{AU.on=!AU.on;try{localStorage.setItem('zzbZvok',AU.on?'1':'0')}catch(e){}auInit();sndUI();if(AU.on)SFX.coin();}));
+sndUI();
+
+/* ---------- učinki ---------- */
+function burst(x,y,n,col,o){
+  o=o||{}; const sp=o.sp||95;
+  for(let i=0;i<n;i++) parts.push({x:x+rnd(-1,1)*(o.spread||0),y,vx:rnd(-1,1)*sp,vy:rnd(-1.5,-.2)*sp*(o.up||1),g:o.g===undefined?430:o.g,life:0,max:rnd(.3,.62)*(o.t||1),sz:rnd(1.6,3.3)*(o.sz||1),col,sh:o.sh||'bit',rot:rnd(0,6),vr:rnd(-9,9)});
+  if(parts.length>280) parts.splice(0,parts.length-280);
+}
+const ring=(x,y,col,r)=>parts.push({x,y,vx:0,vy:0,g:0,life:0,max:.38,sz:r||30,col,sh:'ring',rot:0,vr:0});
+function float(x,y,txt,col,size){floats.push({x:clamp(x,30,W-30),y,txt,col:col||C.paper,size:size||13,life:0,max:.85+txt.length*.02});if(floats.length>26)floats.shift();}
+function say(txt,dur,force){
+  if(!force&&st.bubCd>0) return;
+  st.bub={txt,t:0,dur:dur||2.2}; st.bubCd=6; st.laugh=1;
+}
+function banner(t,s){$('banT').textContent=t;$('banS').textContent=s;const b=$('banner');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');}
+function addScore(p,raw){const v=raw?p:Math.round(p*st.mult*P.scoreMul);st.score+=v;st.scB=1;return v;}
+
+/* ---------- luknja ---------- */
+const holeFrac=()=>clamp((st.tL+st.tR)/EAT,0,1);
+function bite(px,side,now){
+  if(!side){const d=st.tL-st.tR; side=Math.abs(d)>46?(d>0?'R':'L'):(Math.random()<.5?'L':'R');}
+  if(now) doBite({side,px}); else {st.warn={side,px,t:.55};SFX.warn();}
+}
+function doBite(w){
+  const L=w.side==='L', x=L?st.tL:W-st.tR;
+  if(L)st.tL+=w.px; else st.tR+=w.px;
+  for(let i=0;i<7;i++) parts.push({x:x+(L?1:-1)*rnd(0,w.px),y:FLOOR_Y+rnd(0,26),vx:(L?-1:1)*rnd(10,70),vy:rnd(-150,-30),g:620,life:0,max:rnd(.5,.9),sz:rnd(4,8),col:C.ledger,sh:'deb',rot:rnd(0,6),vr:rnd(-7,7)});
+  st.shake=Math.max(st.shake,4+w.px*.22); st.hoB=1; SFX.bite(); vib(22);
+  const nx=L?st.tL:W-st.tR; if(L?pl.x<nx+14:pl.x>nx-14) pl.hop=1;
+  if(Math.random()<.22) say(pick(SAY.bite));
+  if(W-st.tL-st.tR<=GMIN) eaten();
+}
+function shrink(fr){
+  const tot=st.tL+st.tR; if(tot<=0)return;
+  const k=Math.max(0,tot-fr*EAT)/tot; st.tL*=k; st.tR*=k; st.hoB=1;
+  for(const x of [st.holeL,W-st.holeR]) burst(x,FLOOR_Y+20,10,C.gold,{sh:'spark',sz:2.2,sp:120,g:120,spread:8,t:1.4});
+}
+function eaten(){
+  if(st.mode!=='play') return;
+  if(P.net>0){
+    P.net=0; shrink(.35); st.warn=null; st.pending=0; pl.hop=1; SFX.pu(); vib([30,30,30]);
+    float(pl.x,FLOOR_Y-RIM-30,'SOCIALNA MREŽA!',C.gold,17); ring(pl.x,FLOOR_Y-30,C.paper,90); say('Kdo je pa to plačal?',2.4,true);
+    return;
+  }
+  setMode('dying'); die={t:0,l0:st.holeL,r0:st.holeR,chomp:false,done:false}; st.warn=null; st.slow=0;
+  SFX.die(); vib([60,40,140]);
+}
+
+/* ---------- padanje z mize ---------- */
+function spawn(type,x,o){
+  const d=DEF[type], sp=speedNow();
+  const it=Object.assign({type,x,x0:x,y:TABLE_Y+40,vy:sp*.3,vt:sp*d.sp*rnd(.94,1.06),rot:rnd(-.6,.6),vr:type==='fork'?0:rnd(-3.5,3.5),r:d.r,t:0,ph:rnd(0,6.28),sf:rnd(2.2,3.4),sway:d.sway*(cfg.sway||1),bad:!!d.bad,v:(Math.random()*3)|0,dead:false},o||{});
+  if(type==='fork') it.rot=rnd(-.12,.12);
+  items.push(it); munchNear(x);
+  burst(x,TABLE_Y+38,2,C.paper,{sz:.7,sp:40,t:.6});
+  return it;
+}
+const later=(t,fn,warn)=>queue.push({t,fn,warn});
+function wpick(w){let s=0;for(const k in w)s+=w[k];let r=Math.random()*s;for(const k in w){r-=w[k];if(r<=0)return k;}return Object.keys(w)[0];}
+function pickX(){
+  const a=st.tL+10, b=W-st.tR-10;
+  return Math.random()<.74?rnd(Math.max(24,a),Math.min(336,b)):rnd(24,336);
+}
+function spawnGood(){
+  const w=Object.assign({},cfg.w); w.coin=(w.coin||0)+P.coinW;
+  spawn(wpick(w),pickX());
+}
+function spawnBad(){
+  const type=wpick(cfg.bw);
+  let x=pickX();
+  if(Math.random()<.45) x=clamp(pl.x+rnd(-55,55),24,336);          // skoraj polovica pasti meri nate
+  if(type==='fork'&&Math.random()<.4) x=clamp(pl.x+rnd(-12,12),24,336);
+  if(type==='fork'&&st.course>=3&&Math.random()<.28){
+    const n=Math.random()<.5?2:3, dir=x>180?-1:1;
+    for(let i=0;i<n;i++){const xx=clamp(x+dir*i*36,24,336); later(.55,()=>spawn('fork',xx),{x:xx});}
+  } else later(.55,()=>spawn(type,x),{x});
+}
+function spawnPU(){
+  const w={}; for(const k in PU) w[k]=PU[k].w;
+  if(st.shield>=2) w.umb=.5;
+  spawn('pu',pickX(),{kind:wpick(w)});
+}
+function spawnTax(){                 // »pravičen davek«: dvakrat na hod, vedno stran od igralca, da ga je treba ujeti
+  if(holeFrac()<.04) return;
+  const a=Math.max(24,st.tL+16), b=Math.min(336,W-st.tR-16);
+  let x=rnd(a,b); for(let i=0;i<6&&Math.abs(x-pl.x)<70;i++) x=rnd(a,b);
+  spawn('pu',x,{kind:'patch',vt:speedNow()*.9,sway:8});
+}
+function pattern(){
+  const a0=st.tL+16, b0=W-st.tR-16;
+  const a=rnd(Math.max(26,a0-24),Math.min(334,b0+24)), k=Math.random();
+  if(k<.42){                       // poteg: črta drobtin z nagrado na koncu
+    const b=clamp(a+(a>180?-1:1)*rnd(90,170),26,334), n=7;
+    for(let i=0;i<n;i++) later(i*.1,()=>spawn('crumb',lerp(a,b,i/(n-1)),{sway:0}));
+    later(n*.1+.04,()=>spawn(Math.random()<.35?'coin':'chunk',b,{sway:0}));
+  } else if(k<.72){                // val
+    const c=clamp(a,74,286), A=rnd(32,50), n=10;
+    for(let i=0;i<n;i++) later(i*.11,()=>spawn('crumb',c+Math.sin(i*.75)*A,{sway:0}));
+  } else {                         // kupček
+    for(let i=0;i<6;i++) later(rnd(0,.35),()=>spawn(Math.random()<.25?'chunk':'crumb',clamp(a+rnd(-28,28),24,336)));
+  }
+}
+function spawner(dt){
+  for(let i=queue.length-1;i>=0;i--){const q=queue[i];q.t-=dt;if(q.t<=0){queue.splice(i,1);q.fn();}}
+  if(!st.spawnOn) return;
+  st.drizzle-=dt;
+  if(st.drizzle<=0){st.drizzle+=rnd(.6,1.4)/cfg.rate; if(Math.random()<cfg.bad)spawnBad(); else spawnGood();}
+  st.patT-=dt; if(st.patT<=0){st.patT=rnd(3.4,5.8);pattern();}
+  st.puT-=dt; if(st.puT<=0){st.puT=rnd(11,17)/P.puRate;spawnPU();}
+  if(st.tax.length&&st.courseT>=st.tax[0]){st.tax.shift();spawnTax();}
+  if(st.frenzy>0){st.frenzyT-=dt;if(st.frenzyT<=0){st.frenzyT=.13;spawn(Math.random()<.7?'coin':'chunk',pickX(),{sway:0});}}
+}
+
+/* ---------- ulov ---------- */
+function catchItem(it){
+  const rimY=FLOOR_Y-RIM;
+  if(st.mode!=='play'){                       // predstavitev na začetnem zaslonu
+    if(it.bad) return false; pl.sqv=5; burst(it.x,rimY,3,C.gold2,{sz:.8}); return true;
+  }
+  if(it.type==='pu'){
+    const p=PU[it.kind]; p.f(); SFX.pu(); st.hitStop=.05; pl.sqv=8;
+    float(pl.x,rimY-22,p.n.toUpperCase(),C.gold,16); ring(pl.x,rimY,C.gold,46); burst(pl.x,rimY,10,C.gold,{sh:'spark',sz:2,sp:150,g:160,t:1.3});
+    return true;
+  }
+  if(it.bad){
+    if(st.shield>0){
+      st.shield--; it.dead=true; it.bad=false; it.vy=-260; it.vx=(it.x<pl.x?-1:1)*rnd(90,170); it.vr=rnd(-14,14);
+      SFX.block(); float(pl.x,rimY-20,'ODBITO!',C.lav,14); ring(pl.x,rimY-6,C.lav,40); return false;
+    }
+    hit(it); return true;
+  }
+  const d=DEF[it.type];
+  st.streak++; st.caught++; st.bestStreak=Math.max(st.bestStreak,st.streak); st.streakT=P.comboT;
+  let lvl=1; while(lvl<MT.length&&st.streak>=MT[lvl])lvl++;
+  if(lvl>st.mult){
+    st.mult=lvl; st.muB=1; st.flash=1; SFX.lvl(lvl);
+    float(pl.x,rimY-34,'×'+lvl+'!',C.gold,24); ring(pl.x,rimY,C.gold,60);
+    if(lvl>=3&&Math.random()<.5) say(pick(SAY.lvl));
+  }
+  let pts=d.pts; if(it.type==='crumb')pts+=P.crumb; if(it.type==='coin')pts*=P.coinMul;
+  const v=addScore(pts);
+  pl.sqv=Math.max(pl.sqv,it.type==='crumb'?5:9);
+  if(it.type==='coin'){
+    SFX.coin(); st.hitStop=.035; float(it.x,rimY-14,'+'+v,C.gold,17);
+    burst(it.x,rimY,8,C.gold,{sh:'spark',sz:1.9,sp:140,g:200,t:1.2}); ring(it.x,rimY,C.gold,30);
+  } else if(it.type==='chunk'){
+    SFX.chunk(); float(it.x,rimY-12,'+'+v,C.paper,14); burst(it.x,rimY,6,C.gold2,{sz:1});
+  } else {
+    SFX.catch(st.streak,st.mult); float(it.x+rnd(-4,4),rimY-10,'+'+v,C.paper,v>=4?13:11); burst(it.x,rimY,3,C.gold2,{sz:.8});
+  }
+  return true;
+}
+function hit(it){
+  const rimY=FLOOR_Y-RIM;
+  if(st.mult>1) SFX.lose();
+  st.streak=0; st.mult=1; st.streakT=0; st.muB=1;
+  pl.sqv=11; st.shake=Math.max(st.shake,7); vib(40); st.laugh=1;
+  if(it.type==='fork'){
+    st.stun=P.stunMul; SFX.thud(); float(pl.x,rimY-20,'AU!',C.coral,18); burst(pl.x,rimY,9,C.coral,{sz:1.2,sp:130});
+    if(Math.random()<.5) say(pick(SAY.hit));
+  } else if(it.type==='cigar'){
+    st.burn=6; st.xxl=0; SFX.thud(); float(pl.x,rimY-20,'KAPA GORI!',C.coral,15); burst(pl.x,rimY,12,'#cfc6e8',{sh:'smoke',sz:2.4,sp:50,g:-90,t:1.6});
+  } else {
+    SFX.bill(); float(pl.x,rimY-22,'RAČUN PLAČAŠ TI',C.coral,14); burst(pl.x,rimY,8,C.paper,{sz:1.4,sp:120});
+    st.bills++; bite(24*P.billMul,null,true); say(pick(SAY.bill),2.2,true);
+  }
+}
+function land(it){
+  if(it.type==='crumb') burst(it.x,FLOOR_Y,2,C.gold2,{sz:.7,sp:40,t:.6});
+  else if(it.type==='pu') burst(it.x,FLOOR_Y,6,C.paper,{sz:1,sp:70});
+  else burst(it.x,FLOOR_Y,4,it.bad?C.coral:C.gold2,{sz:.9,sp:60,t:.7});
+}
+
+/* ---------- potek igre ---------- */
+function startGame(){
+  auInit(); reset(); $('sStart').classList.remove('on'); $('sOver').classList.remove('on');
+  setMode('play'); startCourse(0);
+  if(window.plausible) plausible('Drobtine zacetek');
+}
+function startCourse(i){
+  st.course=i; st.courseT=0; st.spawnOn=true; st.clearT=0; cfg=hod(i);
+  st.drizzle=.9; st.patT=1.8; st.puT=Math.min(st.puT,rnd(5,9)); st.tax=[rnd(5,8),rnd(13.5,18)];
+  if(P.startShield) st.shield=Math.max(st.shield,P.startShield);
+  $('courseL').textContent=(i+1)+'. hod · '+cfg.n;
+  banner((i+1)+'. hod',cfg.n); SFX.course(); say(cfg.say,2.8,true);
+}
+function courseUp(dt){
+  if(st.spawnOn){st.courseT+=dt; if(st.courseT>=DUR){st.spawnOn=false;st.clearT=0;}}
+  else{
+    st.clearT+=dt;
+    const live=queue.length||items.some(it=>!it.dead&&it.y<FLOOR_Y);
+    if((!live&&st.clearT>.4)||st.clearT>5){
+      const b=addScore(40*(st.course+1),true); float(180,FLOOR_Y-150,'HOD KONČAN +'+b,C.gold,18);
+      showCards();
+    }
+  }
+}
+function showCards(){
+  setMode('cards'); queue=[]; st.warn=null;
+  const pool=PERKS.filter(p=>(P.n[p.k]||0)<p.max), sel=[]; let risk=0;
+  while(sel.length<3&&pool.length){const p=pool.splice((Math.random()*pool.length)|0,1)[0]; if(p.risk){if(risk)continue;risk=1;} sel.push(p);}
+  const L=$('cardsL'); L.classList.remove('live');
+  $('cardsK').textContent=(st.course+1)+'. hod končan';
+  L.innerHTML=sel.map((p,i)=>`<button class="card${p.risk?' risk':''}" type="button" style="--i:${i}" data-k="${p.k}"><span class="ci">${icoSvg(p.ico,p.risk?C.paper:C.ink)}</span><span class="cx"><b>${p.n}</b><em>${p.d}</em></span>${p.risk?'<i class="tag">Tvegano</i>':''}</button>`).join('');
+  $('sCards').classList.add('on');
+  setTimeout(()=>L.classList.add('live'),520);     // kratek zamik, da prst iz igre ne izbere kartice po nesreči
+}
+$('cardsL').addEventListener('click',e=>{
+  const b=e.target.closest('.card'), L=$('cardsL'); if(!b||!L.classList.contains('live'))return;
+  L.classList.remove('live');
+  const p=PERKS.find(x=>x.k===b.dataset.k);
+  L.querySelectorAll('.card').forEach(c=>c.classList.add(c===b?'picked':'out'));
+  SFX.pick(); vib(15);
+  setTimeout(()=>choose(p),430);
+});
+function choose(p){
+  if(st.mode!=='cards') return;
+  $('sCards').classList.remove('on'); setMode('play');
+  P.n[p.k]=(P.n[p.k]||0)+1; st.perks++; p.f(); perkUI();
+  if(st.mode==='play') startCourse(st.course+1);
+}
+function showOver(){
+  setMode('over');
+  const isBest=st.score>best; if(isBest){best=st.score;try{localStorage.setItem('zzbDrobtineRekord',best)}catch(e){}bestUI();}
+  $('rCaught').textContent=fmt(st.caught); $('rStreak').textContent=fmt(st.bestStreak); $('rBills').textContent=fmt(st.bills);
+  $('rCourse').textContent=(st.course+1)+'. · '+cfg.n;
+  $('rRec').textContent=isBest&&st.score>0?'Nov rekord!':'Rekord: '+fmt(best);
+  const el=$('rScore'), end=st.score, t0=performance.now();
+  (function tick(now){const k=clamp((now-t0-700)/900,0,1);el.textContent=fmt(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick);})(t0);
+  $('sOver').scrollTop=0; $('sOver').classList.add('on');
+  if(window.plausible) plausible('Drobtine konec',{props:{hod:String(st.course+1)}});
+}
+let prevMode='play';
+function pause(on){
+  if(on&&st.mode==='play'){prevMode='play';setMode('pause');$('sPause').classList.add('on');}
+  else if(!on&&st.mode==='pause'){setMode(prevMode);$('sPause').classList.remove('on');last=0;}
+}
+
+/* ---------- posodabljanje ---------- */
+const keys={l:0,r:0};
+function updPlayer(dt){
+  if(pl.gone) return;
+  const a=st.holeL+13, b=W-st.holeR-13, lo=Math.min(a,b), hi=Math.max(a,b);
+  if(st.mode==='start'){                     // predstavitev: lik sam lovi
+    let t=null; for(const it of items) if(!it.bad&&!it.dead&&(!t||it.y>t.y)) t=it;
+    const want=t?t.x:180; pl.tx+=clamp(want-pl.tx,-260*dt,260*dt);
+  } else if(st.mode==='play'){
+    if(keys.l)pl.tx-=440*dt; if(keys.r)pl.tx+=440*dt;
+  }
+  pl.tx=clamp(pl.tx,lo,hi);
+  if(st.stun>0||st.mode==='dying') pl.tx=pl.x;
+  const px=pl.x; pl.x=clamp(pl.x+(pl.tx-pl.x)*Math.min(1,dt*24),lo,hi);
+  const v=(pl.x-px)/Math.max(dt,.001); if(st.mode==='play')st.moved+=Math.abs(pl.x-px);
+  pl.tilt+=(clamp(v/320,-1,1)-pl.tilt)*Math.min(1,dt*12);
+  if(Math.abs(v)>25){pl.face=v>0?1:-1;pl.step+=Math.abs(v)*dt*.13;}
+  pl.sqv+=(-pl.sq*230-pl.sqv*15)*dt; pl.sq+=pl.sqv*dt*.1;
+  if(pl.hop>0)pl.hop=Math.max(0,pl.hop-dt*3.2);
+  const want=32*P.capMul*(st.xxl>0?1.6:1)*(st.burn>0?.6:1);
+  pl.hw+=(want-pl.hw)*Math.min(1,dt*10);
+}
+function updItems(dt){
+  const rimY=FLOOR_Y-RIM, hw=pl.hw, gl=st.holeL, gr=W-st.holeR;
+  const can=!pl.gone&&st.stun<=0&&(st.mode==='play'||st.mode==='start');
+  const magR=st.magnet>0?125:P.magR, magK=st.magnet>0?7:4;
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i]; it.t+=dt; const py=it.y;
+    if(it.dead){it.vy+=900*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;it.rot+=it.vr*dt;if(it.y>H+40)items.splice(i,1);continue;}
+    it.vy=Math.min(it.vt,it.vy+520*dt); it.y+=it.vy*dt; it.rot+=it.vr*dt;
+    if(magR&&!it.bad&&can&&it.y<rimY+4){
+      const dx=pl.x-it.x0, d=Math.hypot(dx,rimY-it.y);
+      if(d<magR){it.x0+=dx*Math.min(1,dt*magK);it.sway*=Math.max(0,1-dt*5);}
+    }
+    it.x=it.x0+Math.sin(it.ph+it.t*it.sf)*it.sway;
+    if(it.type==='bill') it.rot=Math.sin(it.ph+it.t*it.sf+1.2)*.5;
+    if(it.type==='cigar'&&Math.random()<dt*16) parts.push({x:it.x,y:it.y-6,vx:rnd(-8,8),vy:-20,g:-30,life:0,max:.6,sz:2.4,col:'#cfc6e8',sh:'smoke',rot:0,vr:0});
+    if(can&&py<=rimY+8&&it.y>=rimY-1){
+      const reach=it.bad?hw-3:hw+it.r*.6;
+      if(Math.abs(it.x-pl.x)<reach){if(catchItem(it))items.splice(i,1);continue;}
+    }
+    if(it.y>=FLOOR_Y-2){
+      if(it.x>gl&&it.x<gr){land(it);items.splice(i,1);}
+      else if(it.y>H+30)items.splice(i,1);
+    }
+  }
+}
+function updHole(dt){
+  if(st.mode==='play'){
+    if(st.slow<=0) st.pending+=holeRate()*dt;
+    if(!st.warn&&st.pending>=BITE){st.pending-=BITE;bite(BITE);}
+    if(st.warn){st.warn.t-=dt;if(st.warn.t<=0){const w=st.warn;st.warn=null;doBite(w);}}
+  }
+  if(st.mode!=='dying'){
+    const k=Math.min(1,dt*16); st.holeL+=(st.tL-st.holeL)*k; st.holeR+=(st.tR-st.holeR)*k;
+  }
+}
+function updDying(dt){
+  const d=die; d.t+=dt;
+  if(d.t<.6){const e=Math.pow(d.t/.6,3); st.holeL=lerp(d.l0,pl.x,e); st.holeR=lerp(d.r0,W-pl.x,e); st.shake=Math.max(st.shake,2+e*5);}
+  else if(!d.chomp){
+    d.chomp=true; st.holeL=pl.x; st.holeR=W-pl.x; pl.gone=true; st.shake=16; st.hitStop=.09;
+    capFly={x:pl.x,y:FLOOR_Y-RIM,vx:rnd(-40,40),vy:-330,rot:0,vr:rnd(-7,7),hw:pl.hw};
+    burst(pl.x,FLOOR_Y-20,26,C.ledger,{sh:'deb',sz:1.8,sp:210,up:1.6,t:1.6});
+    burst(pl.x,FLOOR_Y-RIM,18,C.gold2,{sz:1.1,sp:190,up:1.6,t:1.5}); ring(pl.x,FLOOR_Y-20,C.paper,110);
+    items.forEach(it=>{if(!it.dead){it.dead=true;it.vx=rnd(-60,60);it.vr=rnd(-8,8);}});
+  }
+  if(capFly){capFly.vy+=640*dt;capFly.x+=capFly.vx*dt;capFly.y+=capFly.vy*dt;capFly.rot+=capFly.vr*dt;}
+  if(d.t>1.25) st.wipe=Math.min(1,(d.t-1.25)/.55);
+  if(d.t>1.95&&!d.done){d.done=true;showOver();}
+}
+function updFx(dt){
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;if(p.life>=p.max){parts.splice(i,1);continue;}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;}
+  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life+=dt;f.y-=(34-22*Math.min(1,f.life/.4))*dt;if(f.life>=f.max)floats.splice(i,1);}
+  if(st.bub){st.bub.t+=dt;if(st.bub.t>=st.bub.dur)st.bub=null;}
+  for(const f of FAM) f.m=Math.max(0,f.m-dt*2.6);
+  st.laugh=Math.max(0,st.laugh-dt*.9); st.bubCd=Math.max(0,st.bubCd-dt);
+  st.shake=Math.max(0,st.shake-dt*30); st.flash=Math.max(0,st.flash-dt*3);
+  st.scB=Math.max(0,st.scB-dt*6); st.muB=Math.max(0,st.muB-dt*3.5); st.hoB=Math.max(0,st.hoB-dt*3.5);
+  st.rayA+=dt*(st.frenzy>0?.9:.105)*(RM?0:1);
+}
+let hudC={}; const hudEl=document.querySelector('.hud');
+function setTxt(id,v){if(hudC[id]!==v){hudC[id]=v;$(id).textContent=v;}}
+function updHud(dt){
+  st.disp+=(st.score-st.disp)*Math.min(1,dt*14); if(st.score-st.disp<.6)st.disp=st.score;
+  setTxt('score',fmt(st.disp)); $('score').style.transform='scale('+(1+st.scB*.14)+')';
+  setTxt('multN','×'+st.mult);
+  const m=$('mult'); m.classList.toggle('x1',st.mult===1&&st.streak===0); m.style.transform='scale('+(1+st.muB*.45)+') rotate('+(-st.muB*8)+'deg)';
+  $('multRing').style.strokeDashoffset=100*(1-clamp(st.streakT/P.comboT,0,1));
+  $('courseBar').style.transform='scaleX('+clamp(st.courseT/DUR,0,1)+')';
+  setTxt('holeN',fmt(st.mode==='dying'?HOLE_MIO:holeFrac()*HOLE_MIO));
+  $('holeChip').style.transform='rotate(-2deg) scale('+(1+st.hoB*.22)+')';
+  hudEl.style.opacity=st.wipe>0?1-st.wipe:1;
+}
+function update(dt){
+  const m=st.mode; st.rt+=dt;
+  if(m==='pause'||m==='over') return;
+  updFx(dt);
+  if(m==='cards'){updHud(dt);return;}
+  let gdt=dt; if(st.slow>0)gdt*=.42; if(m==='dying')gdt*=.5;
+  for(const k of ['slow','frenzy','magnet','xxl','burn','stun']) if(st[k]>0) st[k]=Math.max(0,st[k]-dt);
+  if(m==='play'){
+    if(st.streak>0){st.streakT-=dt;if(st.streakT<=0){             // niz se pretrga: množilnik pade za eno stopnjo
+      if(st.mult>1){st.mult--;st.streak=MT[st.mult-1];st.streakT=P.comboT;st.muB=.6;SFX.lose();}else{st.streak=0;}
+    }}
+    spawner(gdt); courseUp(dt);
+  } else if(m==='start'){
+    st.drizzle-=dt; if(st.drizzle<=0){st.drizzle=rnd(.35,.8);spawn(Math.random()<.14?'chunk':'crumb',rnd(40,320));}
+  }
+  updHole(gdt); updPlayer(dt); updItems(gdt);
+  if(m==='dying') updDying(dt);
+  updHud(dt);
+}
+
+/* ---------- risanje ---------- */
+const PTH={
+  crumb:[new Path2D('M-4 -2 L-1 -4.5 L3 -3.5 L4.5 1 L1 4.5 L-3.5 3 Z'),new Path2D('M-3 -3.5 L2 -4.5 L4.5 -1 L3 3.5 L-1.5 4.5 L-4.5 .5 Z'),new Path2D('M-4.5 0 L-2 -3.5 L2.5 -3 L4.5 .5 L2 3.5 L-2.5 3.5 Z')],
+  toast:new Path2D('M-8 7 V-2 Q-8 -8.5 -2.5 -8.5 H2.5 Q8 -8.5 8 -2 V7 Z'),
+  toastIn:new Path2D('M-5 4.5 V-1.5 Q-5 -5.5 -1.5 -5.5 H1.5 Q5 -5.5 5 -1.5 V4.5 Z'),
+  fork:new Path2D('M-1.8 -14 H1.8 V-2 Q6.6 -1 6.6 4 V14 H4.1 V5 H1.3 V14 H-1.3 V5 H-4.1 V14 H-6.6 V4 Q-6.6 -1 -1.8 -2 Z'),
+  bill:new Path2D('M-9 -12 H9 V10 L6 12.5 L3 10 L0 12.5 L-3 10 L-6 12.5 L-9 10 Z'),
+  spark:new Path2D('M0 -1 Q.15 -.15 1 0 Q.15 .15 0 1 Q-.15 .15 -1 0 Q-.15 -.15 0 -1 Z'),
+};
+const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,6.2832);};
+function drawRays(){
+  const cx=180, cy=TABLE_Y-36, R=1100;
+  ctx.fillStyle=st.flash>0?'#6050D0':C.violet2; ctx.globalAlpha=st.slow>0?.5:1; ctx.beginPath();
+  for(let i=0;i<12;i++){const a=st.rayA+i*Math.PI/6, b=a+Math.PI/12; ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); ctx.lineTo(cx+Math.cos(b)*R,cy+Math.sin(b)*R);}
+  ctx.fill(); ctx.globalAlpha=1;
+}
+function drawFamily(){
+  const t=st.rt, L=st.laugh;
+  ctx.save(); ctx.beginPath(); ctx.rect(-40,-60,W+80,TABLE_Y+70); ctx.clip();   // noge ostanejo za mizo
+  for(const f of FAM){
+    const br=1+Math.sin(t*2.1+f.ph)*.012, ch=Math.abs(Math.sin(t*15+f.ph))*f.m;
+    let y=TABLE_Y+f.dy, rot=Math.sin(t*1.3+f.ph)*.012;
+    if(f.dad){y-=Math.abs(Math.sin(t*13))*3*L; rot+=Math.sin(t*13)*.02*L;}
+    drawSpr(f.s,f.x,y,rot,1+ch*.035,br-ch*.045);
+    if(f.dad) drawSpr(SH,f.x,y-Math.abs(Math.sin(t*13+.7))*7*L-ch*5,rot+Math.sin(t*13)*.05*L);
+  }
+  drawSpr(SDI,0,TABLE_Y);
+  ctx.restore();
+}
+function drawTable(){
+  const y=TABLE_Y;
+  ctx.fillStyle=C.hat; ctx.fillRect(-20,y+24,W+40,14);
+  ctx.fillStyle=C.violet2; ctx.fillRect(-20,y+34.5,W+40,1.2);
+  ctx.beginPath(); ctx.moveTo(12,y); ctx.lineTo(348,y); ctx.lineTo(348,y+21);
+  for(let x=348;x>12.5;x-=16) ctx.arc(x-8,y+21,8,0,Math.PI,false);
+  ctx.closePath(); ctx.fillStyle=C.paper; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.stroke();
+  ctx.fillStyle='rgba(30,22,56,.22)'; ctx.fillRect(13.5,y+6,333,1.3);
+}
+function drawGround(){
+  const y=FLOOR_Y, gl=st.holeL, gr=W-st.holeR, t=st.rt, B=H-y+30;
+  ctx.fillStyle=C.ink; if(gl>0)ctx.fillRect(-30,y,gl+30,B); if(gr<W)ctx.fillRect(gr,y,W-gr+30,B);
+  if(gr-gl<1) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(gl,y,gr-gl,B); ctx.clip();
+  ctx.fillStyle=C.ledger; ctx.fillRect(gl,y,gr-gl,B);
+  ctx.fillStyle=C.ledger2; for(let ly=y+15;ly<H+30;ly+=13) ctx.fillRect(gl,ly,gr-gl,1.3);
+  ctx.font='900 24px Archivo'; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle='rgba(30,22,56,.2)'; ctx.fillText('SOCIALNA DRŽAVA',W/2,y+41);
+  if(st.warn){
+    const w=st.warn; ctx.fillStyle='rgba(229,96,58,'+(.3+.3*Math.sin(t*34))+')';
+    ctx.fillRect(w.side==='L'?gl:gr-w.px,y,w.px,B);
+  }
+  ctx.restore();
+  ctx.fillStyle=C.ink; ctx.beginPath();
+  for(let ty=y+3,i=0;ty<H+30;ty+=13,i++){
+    const d=6+2.6*Math.sin(t*5+i*.9);
+    if(gl>.5){ctx.moveTo(gl-1,ty);ctx.lineTo(gl+d,ty+6.5);ctx.lineTo(gl-1,ty+13);}
+    if(gr<W-.5){ctx.moveTo(gr+1,ty);ctx.lineTo(gr-d,ty+6.5);ctx.lineTo(gr+1,ty+13);}
+  }
+  ctx.fill();
+  ctx.fillRect(gl,y-1.5,gr-gl,4);
+}
+function drawWarn(){
+  for(const q of queue){
+    if(!q.warn) continue;
+    const a=.55+.45*Math.sin(st.rt*26), x=q.warn.x, y=TABLE_Y+45+Math.sin(st.rt*14)*1.5;
+    ctx.globalAlpha=a; ctx.fillStyle=C.coral; ctx.strokeStyle=C.ink; ctx.lineWidth=1.6; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(x-7,y); ctx.lineTo(x+7,y); ctx.lineTo(x,y+10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha=1;
+  }
+}
+function drawItem(it){
+  ctx.save(); ctx.translate(it.x,it.y); ctx.lineJoin='round';
+  if(it.bad){
+    ctx.strokeStyle=C.coral; ctx.lineWidth=2; ctx.setLineDash([4,4]); ctx.lineDashOffset=-st.rt*22; circ(0,0,it.r+6.5); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle=C.ink;
+  switch(it.type){
+    case 'crumb': ctx.rotate(it.rot); ctx.scale(1.25,1.25); ctx.fillStyle=it.v===1?'#F7DC8A':C.gold2; ctx.fill(PTH.crumb[it.v]); ctx.lineWidth=1.4; ctx.stroke(PTH.crumb[it.v]); break;
+    case 'chunk': ctx.rotate(it.rot); ctx.fillStyle=C.gold; ctx.fill(PTH.toast); ctx.lineWidth=2; ctx.stroke(PTH.toast); ctx.fillStyle=C.paper; ctx.fill(PTH.toastIn); break;
+    case 'coin': {
+      const sx=Math.max(.14,Math.abs(Math.cos(it.t*6.5+it.ph))); ctx.scale(sx,1);
+      ctx.fillStyle=C.gold; circ(0,0,10); ctx.fill(); ctx.lineWidth=2/Math.sqrt(sx); ctx.stroke();
+      ctx.fillStyle=C.gold2; circ(0,0,6.8); ctx.fill(); ctx.lineWidth=1.2; ctx.stroke();
+      ctx.fillStyle=C.ink; ctx.font='900 10px Archivo'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('€',0,.8); break; }
+    case 'fork': ctx.rotate(it.rot+Math.sin(it.t*9+it.ph)*.07); ctx.scale(1.12,1.12); ctx.fillStyle=C.coral; ctx.fill(PTH.fork); ctx.lineWidth=1.9; ctx.stroke(PTH.fork); break;
+    case 'cigar': {
+      ctx.rotate(Math.sin(it.t*3+it.ph)*.5-.3);
+      ctx.fillStyle=C.coral; ctx.globalAlpha=.3+.2*Math.sin(st.rt*18); circ(9,0,7); ctx.fill(); ctx.globalAlpha=1;
+      ctx.fillStyle=C.hat; ctx.lineWidth=1.6; ctx.strokeStyle=C.paper; ctx.beginPath(); ctx.rect(-9,-3.6,15,7.2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=C.coral; ctx.beginPath(); ctx.rect(6,-3.6,4.5,7.2); ctx.fill(); ctx.stroke(); break; }
+    case 'bill':
+      ctx.rotate(it.rot); ctx.fillStyle=C.paper; ctx.fill(PTH.bill); ctx.lineWidth=2; ctx.stroke(PTH.bill);
+      ctx.fillStyle=C.coral; ctx.fillRect(-8,-11,16,5.5); ctx.fillStyle=C.ink; ctx.fillRect(-9,-5.8,18,1.6);
+      ctx.fillRect(-5.5,-1.5,11,1.5); ctx.fillRect(-5.5,2,11,1.5); ctx.fillRect(-5.5,5.5,6.5,1.5); break;
+    case 'pu': {
+      const pu=1+Math.sin(st.rt*7+it.ph)*.06;
+      ctx.globalAlpha=.25; ctx.fillStyle=C.paper; circ(0,0,20+Math.sin(st.rt*7+it.ph)*2); ctx.fill(); ctx.globalAlpha=1;
+      ctx.scale(pu,pu); ctx.fillStyle=C.gold; circ(0,0,14); ctx.fill(); ctx.lineWidth=2.4; ctx.stroke();
+      ctx.strokeStyle=C.paper; ctx.lineWidth=1.6; ctx.setLineDash([5,5]); ctx.lineDashOffset=st.rt*16; circ(0,0,17.5); ctx.stroke(); ctx.setLineDash([]);
+      drawIco(PU[it.kind].ico,C.ink,.86); break; }
+  }
+  ctx.restore();
+}
+function drawCap(hw){
+  ctx.lineJoin='round'; ctx.fillStyle=st.burn>0?'#8f82c9':C.lav; ctx.strokeStyle=C.ink; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.moveTo(hw-3,-1.5); ctx.quadraticCurveTo(hw+12,-3.5,hw+13,2); ctx.quadraticCurveTo(hw+6,5.5,hw-4,5.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-hw,0); ctx.bezierCurveTo(-hw*.96,23,hw*.96,23,hw,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.ink; ctx.beginPath(); ctx.ellipse(0,0,hw,3.3,0,0,6.2832); ctx.fill();
+  ctx.beginPath(); ctx.arc(0,17.4,2.3,0,6.2832); ctx.fill();                    // gumb na vrhu kape
+  ctx.globalAlpha=.28; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(-hw*.46,4); ctx.quadraticCurveTo(-hw*.3,13,0,17); ctx.moveTo(hw*.46,4); ctx.quadraticCurveTo(hw*.3,13,0,17); ctx.stroke(); ctx.globalAlpha=1;
+}
+function drawPile(hw,lvl){
+  if(lvl<2) return;
+  const n=(lvl-1)*2+1; ctx.fillStyle=C.gold2; ctx.strokeStyle=C.ink; ctx.lineWidth=1.3;
+  for(let i=0;i<n;i++){const k=n===1?0:i/(n-1)*2-1, x=k*hw*.62, y=-2.5-(1-k*k)*(1.5+lvl)*.9-(i%2)*1.6; ctx.beginPath(); ctx.arc(x,y,3.1,0,6.2832); ctx.fill(); ctx.stroke();}
+}
+function limb(x1,y1,x2,y2,w,col){
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+  ctx.strokeStyle=C.ink; ctx.lineWidth=w+4.6; ctx.stroke(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.stroke();
+}
+function drawPlayer(){
+  if(pl.gone) return;
+  const hw=pl.hw, hop=Math.sin(pl.hop*Math.PI)*13, stun=st.stun>0, body=stun?'#F4C4B2':C.paper, t=st.rt;
+  ctx.save(); ctx.translate(pl.x,FLOOR_Y);
+  ctx.fillStyle='rgba(30,22,56,.2)'; ctx.beginPath(); ctx.ellipse(0,1.5,17-hop*.4,3.2,0,0,6.2832); ctx.fill();
+  if(st.magnet>0||P.magR){const R=st.magnet>0?125:P.magR; ctx.strokeStyle=C.lav; ctx.globalAlpha=.3+.15*Math.sin(t*6); ctx.lineWidth=1.6; ctx.setLineDash([3,7]); ctx.lineDashOffset=t*30; ctx.beginPath(); ctx.arc(0,-RIM,R,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;}
+  ctx.translate(0,-hop); ctx.rotate(pl.tilt*.1+(stun?Math.sin(t*42)*.07:0));
+  const q=clamp(pl.sq,-1.5,1.5); ctx.scale(1+q*.09,1-q*.09);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  const a=Math.sin(pl.step)*6;
+  limb(-5,-20,-5-a,-2.5,5.5,body); limb(5,-20,5+a,-2.5,5.5,body);
+  limb(-8,-37,-hw*.5,-RIM+16,4.5,body); limb(8,-37,hw*.5,-RIM+16,4.5,body);
+  ctx.fillStyle=body; ctx.strokeStyle=C.ink; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.moveTo(-9,-41); ctx.lineTo(9,-41); ctx.lineTo(11,-18); ctx.lineTo(-11,-18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  circ(0,-50,8.6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.ink; const ex=pl.face*1.6+pl.tilt*1.5; circ(ex-3,-51,1.2); ctx.fill(); circ(ex+3,-51,1.2); ctx.fill();
+  ctx.translate(0,-RIM+q*2.2); ctx.rotate(-pl.tilt*.07); ctx.scale(pl.face,1+q*.06);
+  drawCap(hw); drawPile(hw,st.mode==='play'?st.mult:1);
+  if(st.burn>0){ctx.fillStyle=C.coral; ctx.globalAlpha=.6+.4*Math.sin(t*20); circ(0,9,3.4); ctx.fill(); ctx.globalAlpha=1;}
+  ctx.restore();
+  if(st.mode==='play'&&st.course===0&&st.moved<50){          // namig za prve sekunde: vleci levo in desno
+    const o=hw+22+Math.sin(t*6)*5; ctx.save(); ctx.translate(pl.x,FLOOR_Y-36); ctx.globalAlpha=.65+.35*Math.sin(t*6);
+    ctx.fillStyle=C.paper; ctx.strokeStyle=C.ink; ctx.lineWidth=2.2; ctx.lineJoin='round';
+    for(const d of [-1,1]){ctx.beginPath(); ctx.moveTo(d*o,-9); ctx.lineTo(d*(o+13),0); ctx.lineTo(d*o,9); ctx.closePath(); ctx.fill(); ctx.stroke();}
+    ctx.restore();
+  }
+  if(st.shield>0){
+    ctx.save(); ctx.translate(pl.x,FLOOR_Y-RIM-hop);
+    ctx.strokeStyle=C.lav; ctx.lineWidth=2.6; ctx.globalAlpha=.75+.2*Math.sin(t*5); ctx.beginPath(); ctx.arc(0,6,hw+15,Math.PI*1.12,Math.PI*1.88); ctx.stroke(); ctx.globalAlpha=1;
+    ctx.translate(hw+20,-14+Math.sin(t*4)*2); ctx.fillStyle=C.paper; ctx.strokeStyle=C.ink; ctx.lineWidth=2; circ(0,0,9.5); ctx.fill(); ctx.stroke(); drawIco('umbrella',C.ink,.6);
+    if(st.shield>1){ctx.fillStyle=C.paper; ctx.font='900 10px Archivo'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('×'+st.shield,12,1);}
+    ctx.restore();
+  }
+}
+function drawParts(){
+  for(const p of parts){
+    const k=p.life/p.max; ctx.save(); ctx.translate(p.x,p.y); ctx.globalAlpha=1-k*k;
+    if(p.sh==='ring'){ctx.strokeStyle=p.col; ctx.lineWidth=4*(1-k)+.5; circ(0,0,p.sz*(1-Math.pow(1-k,3))); ctx.stroke();}
+    else if(p.sh==='spark'){ctx.rotate(p.rot*.3); const s=p.sz*1.7*(1-k*.6); ctx.scale(s,s); ctx.fillStyle=p.col; ctx.fill(PTH.spark);}
+    else if(p.sh==='smoke'){ctx.globalAlpha=.5*(1-k); ctx.fillStyle=p.col; circ(0,0,p.sz*(1+k*2)); ctx.fill();}
+    else if(p.sh==='deb'){ctx.rotate(p.rot); ctx.fillStyle=p.col; ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.beginPath(); ctx.rect(-p.sz/2,-p.sz/2,p.sz,p.sz*.8); ctx.fill(); ctx.stroke();}
+    else{ctx.rotate(p.rot); ctx.fillStyle=p.col; ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz);}
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+function drawFloats(){
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+  for(const f of floats){
+    const k=f.life/f.max, pop=f.life<.12?.5+f.life/.12*.7:(f.life<.2?1.2-(f.life-.12)/.08*.2:1);
+    ctx.save(); ctx.translate(f.x,f.y); ctx.scale(pop,pop); ctx.globalAlpha=k>.7?1-(k-.7)/.3:1;
+    ctx.font='900 '+f.size+'px Archivo'; ctx.strokeStyle=C.ink; ctx.lineWidth=3.6; ctx.strokeText(f.txt,0,0); ctx.fillStyle=f.col; ctx.fillText(f.txt,0,0); ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+function drawBubble(){
+  const b=st.bub; if(!b) return;
+  ctx.font='600 11.5px Rubik'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  if(!b.lines){const ws=b.txt.split(' '), L=[]; let cur=''; for(const w of ws){const n=cur?cur+' '+w:w; if(ctx.measureText(n).width>122&&cur){L.push(cur);cur=w;}else cur=n;} L.push(cur); b.lines=L; b.w=Math.max(...L.map(l=>ctx.measureText(l).width))+18;}
+  const h=b.lines.length*14+12, x=216, y=TABLE_Y-64-h/2+8;
+  const k=b.t<.18?b.t/.18:(b.dur-b.t<.15?(b.dur-b.t)/.15:1), e=k<1?k*(2-k):1;
+  ctx.save(); ctx.translate(x,y+h/2); ctx.scale(e,e); ctx.globalAlpha=Math.min(1,k*1.5); ctx.translate(0,-h/2);
+  ctx.fillStyle=C.paper; ctx.strokeStyle=C.ink; ctx.lineWidth=2.2; ctx.lineJoin='round';
+  ctx.beginPath(); const r=8, w=b.w;
+  ctx.moveTo(r,0); ctx.lineTo(w-r,0); ctx.quadraticCurveTo(w,0,w,r); ctx.lineTo(w,h-r); ctx.quadraticCurveTo(w,h,w-r,h); ctx.lineTo(r,h); ctx.quadraticCurveTo(0,h,0,h-r);
+  ctx.lineTo(0,h/2+5); ctx.lineTo(-9,h/2+2); ctx.lineTo(0,h/2-4); ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.ink; b.lines.forEach((l,i)=>ctx.fillText(l,9,17+i*14));
+  ctx.restore(); ctx.globalAlpha=1;
+}
+function drawBuffs(){
+  if(st.mode==='start'||st.mode==='over') return;
+  const L=[['magnet',st.magnet,8,0],['cap',st.xxl,10,0],['sign',st.slow,6,0],['lens',st.frenzy,5,0],['cap',st.burn,6,1]];
+  let y=TABLE_Y+66;
+  for(const [ic,v,max,bad] of L){
+    if(v<=0) continue;
+    ctx.save(); ctx.translate(22,y);
+    ctx.fillStyle=C.ink; circ(0,0,15.5); ctx.fill();
+    ctx.strokeStyle=bad?C.coral:C.gold; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,13.4,-Math.PI/2,-Math.PI/2+6.2832*v/max); ctx.stroke();
+    ctx.fillStyle=bad?C.coral:C.paper; circ(0,0,10.6); ctx.fill(); drawIco(ic,C.ink,.66);
+    ctx.restore(); y+=36;
+  }
+}
+function drawWipe(){
+  if(st.wipe<=0) return;
+  const e=1-Math.pow(1-st.wipe,3), top=H+16-(H+40)*e;
+  ctx.fillStyle=C.ink; ctx.beginPath(); ctx.moveTo(0,H+10);
+  for(let x=0;x<=W;x+=24){ctx.lineTo(x,top); ctx.lineTo(x+12,top-16);}
+  ctx.lineTo(W,top); ctx.lineTo(W,H+10); ctx.closePath(); ctx.fill();
+}
+function draw(){
+  ctx.setTransform(S*DPR,0,0,S*DPR,0,0);
+  ctx.fillStyle=st.slow>0?'#3E2DA6':C.violet; ctx.fillRect(0,0,W,H+1);
+  if(st.mode==='over'){ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H+1);return;}
+  ctx.save();
+  if(st.shake>0&&!RM) ctx.translate(rnd(-1,1)*st.shake*.5,rnd(-1,1)*st.shake*.5);
+  drawRays(); drawFamily(); drawTable(); drawGround(); drawWarn();
+  for(const it of items) drawItem(it);
+  drawPlayer();
+  if(capFly){ctx.save();ctx.translate(capFly.x,capFly.y);ctx.rotate(capFly.rot);drawCap(capFly.hw);ctx.restore();}
+  drawParts(); drawFloats(); drawBubble(); drawBuffs();
+  ctx.restore();
+  drawWipe();
+}
+
+/* ---------- namizje: legenda, zbrani priboljški, rekord ---------- */
+function legend(){
+  document.querySelectorAll('canvas[data-it]').forEach(c=>{
+    const parts=c.dataset.it.split(':'), type=parts[0], px=40, k=Math.min(3,(window.devicePixelRatio||1)*1.5);
+    c.width=c.height=Math.round(px*k);
+    ctx=c.getContext('2d'); ctx.setTransform(k,0,0,k,0,0); ctx.translate(px/2,px/2);
+    const sc=type==='pu'?.94:type==='crumb'?2.2:type==='cigar'?1.2:type==='chunk'||type==='coin'?1.45:1.02; ctx.scale(sc,sc);
+    drawItem({type,kind:parts[1],x:0,y:0,rot:type==='fork'?0:.22,v:0,t:0,ph:0,r:DEF[type].r,bad:!!DEF[type].bad});
+  });
+  ctx=mainCtx;
+}
+function perkUI(){
+  const own=PERKS.filter(p=>P.n[p.k]);
+  $('perkL').innerHTML=own.length?own.map(p=>`<li class="${p.risk?'risk':''}" title="${p.n}: ${p.d}"><i>${icoSvg(p.ico,p.risk?C.paper:C.ink)}</i>${P.n[p.k]>1?`<b>×${P.n[p.k]}</b>`:''}</li>`).join(''):'<li class="none">Po vsakem hodu izbereš enega od treh.</li>';
+  fitSides();
+}
+function fitSides(){                 // panela se pomanjšata, če sta višja od okna
+  document.querySelectorAll('.side-in').forEach(el=>{el.style.transform='';const h=el.offsetHeight;if(!h)return;const k=Math.min(1,(innerHeight-40)/h);if(k<1)el.style.transform='scale('+k.toFixed(3)+')';});
+}
+function bestUI(){const t=best?'Rekord: '+fmt(best):''; $('bestStart').textContent=t; $('bestSide').textContent=t;}
+
+/* ---------- zanka ---------- */
+let last=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  const dt=last?Math.min(.034,(ts-last)/1000):.016; last=ts;
+  if(st.hitStop>0){st.hitStop-=dt;draw();return;}
+  update(dt); draw();
+}
+
+/* ---------- upravljanje ---------- */
+let down=false, lastX=0;
+const isUI=e=>!!(e.target&&e.target.closest&&e.target.closest('button,a'));
+addEventListener('pointerdown',e=>{
+  if(isUI(e)) return;
+  auInit(); down=true; lastX=e.clientX;
+  if(e.pointerType==='mouse'&&st.mode==='play') pl.tx=(e.clientX-gLeft)/S;
+});
+addEventListener('pointermove',e=>{
+  if(st.mode!=='play') return;
+  if(e.pointerType==='mouse'){pl.tx=(e.clientX-gLeft)/S;return;}
+  if(!down) return;
+  pl.tx=clamp(pl.tx+(e.clientX-lastX)/S*1.35,st.holeL+13,W-st.holeR-13); lastX=e.clientX;
+},{passive:true});
+addEventListener('pointerup',()=>down=false); addEventListener('pointercancel',()=>down=false);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){keys.l=1;e.preventDefault();}
+  else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keys.r=1;e.preventDefault();}
+  else if(e.key==='Escape'||e.key==='p'||e.key==='P'){pause(st.mode==='play');}
+  else if((e.key===' '||e.key==='Enter')&&!isUI(e)){ if(st.mode==='start'||st.mode==='over'){e.preventDefault();startGame();} else if(st.mode==='pause')pause(false); }
+});
+addEventListener('keyup',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.l=0;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.r=0;
+});
+addEventListener('contextmenu',e=>{if(st.mode==='play')e.preventDefault();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);last=0;});
+addEventListener('blur',()=>{keys.l=keys.r=0;});
+$('playB').addEventListener('click',startGame);
+$('againB').addEventListener('click',startGame);
+$('pauseB').addEventListener('click',()=>pause(true));
+$('resumeB').addEventListener('click',()=>pause(false));
+bestUI(); perkUI();
+addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,200));
+if(window.visualViewport) visualViewport.addEventListener('resize',resize);
+if(document.fonts&&document.fonts.load){document.fonts.load('900 20px Archivo');document.fonts.load('600 12px Rubik');}
+resize(); requestAnimationFrame(frame);
+legend(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{legend();fitSides();});
+addEventListener('load',fitSides);
+
+// za preizkušanje (samo lokalno): DROBTINE.sim(sekunde) zavrti igro naprej brez čakanja
+if(/^(localhost|127\.|\[::1\])/.test(location.hostname)) window.DROBTINE={st,pl,PERKS,choose,get items(){return items},get cfg(){return cfg},get P(){return P},sim(s,each){for(let i=0;i<s*60;i++){if(each)each();if(st.hitStop>0)st.hitStop=0;update(1/60);}draw();},startGame,showCards,eaten,bite,spawn};
+})();
+</script>
+</body>
+</html>
