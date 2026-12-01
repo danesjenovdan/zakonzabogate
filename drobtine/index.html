@@ -363,7 +363,7 @@ const C={paper:'#FBF6E8',ink:'#1E1638',hat:'#141118',violet:'#4632B5',violet2:'#
 const W=360, TABLE_Y=150, RIM=78, GROUND=96;
 const GMIN=56, EAT=W-GMIN;          // ko je tal manj kot GMIN, te luknja požre
 const HOLE_MIO=1195;                 // polna luknja = ocena Fiskalnega sveta za 2027 (mio €)
-const BITE=10, DUR=22;               // en ugriz (px), trajanje hoda (s)
+const BITE=12, DUR=15;               // en ugriz (px), trajanje hoda (s)
 const MT=[0,10,25,45,70,100];          // pragovi niza za množilnik ×1 … ×6
 let H=640,S=1,DPR=1,FLOOR_Y=544,gLeft=0;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -375,21 +375,21 @@ const DESK=matchMedia('(min-width:1000px) and (min-height:560px)');
 
 /* ---------- hodi ---------- */
 const HODI=[
-  {n:'Aperitiv',   rate:2.2, bad:0,   w:{crumb:10,chunk:1,coin:0},  bw:{fork:1},                say:'Dober tek. Nam.'},
-  {n:'Predjed',    rate:2.6, bad:.12, w:{crumb:10,chunk:2,coin:.3}, bw:{fork:2,bill:1},              say:'Kar postrezite si. S tal.'},
-  {n:'Juha',       rate:3.0, bad:.14, w:{crumb:10,chunk:2,coin:.4}, bw:{fork:2,bill:1},         say:'Bogastvo kaplja navzdol. Počakajte.', sway:2.2},
-  {n:'Glavna jed', rate:3.5, bad:.18, w:{crumb:10,chunk:3,coin:.5}, bw:{fork:2,bill:2,cigar:1}, say:'Trdo delo se splača!'},
-  {n:'Sladica',    rate:4.0, bad:.22, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:2,cigar:2}, say:'Račun pošljite kar dol.'},
-  {n:'Digestiv',   rate:4.4, bad:.26, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:3,cigar:2}, say:'Še malo potrpite.'},
+  {n:'Aperitiv',   rate:2.6, bad:.12,   w:{crumb:10,chunk:1,coin:0},  bw:{fork:2,bill:1}, say:'Dober tek. Nam.'},
+  {n:'Predjed',    rate:3.1, bad:.18, w:{crumb:10,chunk:2,coin:.3}, bw:{fork:2,bill:1}, say:'Kar postrezite si. S tal.'},
+  {n:'Juha',       rate:3.6, bad:.23, w:{crumb:10,chunk:2,coin:.4}, bw:{fork:2,bill:2,cigar:1}, say:'Bogastvo kaplja navzdol. Počakajte.', sway:2.2},
+  {n:'Glavna jed', rate:4.1, bad:.28, w:{crumb:10,chunk:3,coin:.5}, bw:{fork:2,bill:2,cigar:1}, say:'Trdo delo se splača!'},
+  {n:'Sladica',    rate:4.6, bad:.32, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:3,cigar:2}, say:'Račun pošljite kar dol.'},
+  {n:'Digestiv',   rate:5.0, bad:.36, w:{crumb:9,chunk:3,coin:.9},  bw:{fork:2,bill:3,cigar:2}, say:'Še malo potrpite.'},
 ];
 const ROM=['','II','III','IV','V','VI','VII','VIII','IX','X'];
 function hod(i){
   if(i<HODI.length) return HODI[i];
   const L=i-HODI.length+1, b=HODI[HODI.length-1];
-  return {n:'Repete'+(ROM[L-1]?' '+ROM[L-1]:' '+L), rate:Math.min(6.5,b.rate+.3*L), bad:Math.min(.4,b.bad+.02*L), w:b.w, bw:b.bw, say:pick(['Še en krog!','Prinesite še.','Mi imamo čas.','Na zdravje!']), sway:L%2?1.8:1};
+  return {n:'Repete'+(ROM[L-1]?' '+ROM[L-1]:' '+L), rate:Math.min(7,b.rate+.35*L), bad:Math.min(.46,b.bad+.025*L), w:b.w, bw:b.bw, say:pick(['Še en krog!','Prinesite še.','Mi imamo čas.','Na zdravje!']), sway:L%2?1.8:1};
 }
-const speedNow=()=>clamp(150+17*st.course,150,330);
-const holeRate=()=>EAT*(.0050+.0010*st.course)*P.holeRate;   // px/s
+const speedNow=()=>clamp(175+26*st.course,175,390);
+const holeRate=()=>EAT*(.0090+.0042*st.course)*P.holeRate;   // px/s
 
 /* ---------- predmeti, ki padajo ---------- */
 const DEF={
@@ -439,7 +439,7 @@ const PERKS=[
   {k:'coin', n:'Zlati zob',         d:'Cekini padajo pogosteje in štejejo dvojno.',          ico:'coin',    max:2, f(){P.coinMul*=2;P.coinW+=.6}},
   {k:'umb',  n:'Dežnik v žepu',     d:'Vsak hod začneš z dežnikom, ki odbije eno past.',     ico:'umbrella',max:2, f(){P.startShield++}},
   {k:'net',  n:'Socialna mreža',    d:'Ko te luknja prvič požre, te mreža vrže nazaj ven.',  ico:'net',     max:1, f(){P.net=1}},
-  {k:'tax',  n:'Davčna reforma',    d:'Luknja se takoj zmanjša in odslej raste počasneje.',  ico:'pct',     max:3, f(){P.holeRate*=.86;shrink(.12)}},
+  {k:'tax',  n:'Davčna reforma',    d:'Luknja se takoj zmanjša in odslej raste počasneje.',  ico:'pct',     max:3, f(){P.holeRate*=.86;shrink(.10)}},
   {k:'law',  n:'Odvetnik',          d:'Vsak ulovljen račun izkoplje pol manjšo luknjo.',     ico:'par',     max:2, f(){P.billMul*=.5}},
   {k:'helm', n:'Čelada',            d:'Po udarcu z vilicami si prej spet na nogah.',         ico:'helmet',  max:2, f(){P.stunMul*=.5}},
   {k:'crumb',n:'Debelejše drobtine',d:'Vsaka drobtina šteje točko več.',                     ico:'toast',   max:3, f(){P.crumb+=1}},
@@ -449,11 +449,11 @@ const PERKS=[
 ];
 /* ---------- dodatki, ki padejo z mize ---------- */
 const PU={
-  magnet:{n:'Magnet',        ico:'magnet',  w:3,   f(){st.magnet=8}},
-  xxl:   {n:'Kapa XXL',      ico:'cap',     w:3,   f(){st.xxl=10;st.burn=0}},
-  patch: {n:'Pravičen davek',ico:'pct',     w:0,   f(){shrink(.045);say('To je pekel za bogate!',2.4,true)}},
+  magnet:{n:'Magnet',        ico:'magnet',  w:3,   f(){st.magnet=6}},
+  xxl:   {n:'Kapa XXL',      ico:'cap',     w:3,   f(){st.xxl=7;st.burn=0}},
+  patch: {n:'Pravičen davek',ico:'pct',     w:0,   f(){shrink(.04);say('To je pekel za bogate!',2.4,true)}},
   umb:   {n:'Dežnik',        ico:'umbrella',w:2.5, f(){st.shield=Math.min(3,st.shield+1)}},
-  strike:{n:'Stavka',        ico:'sign',    w:2,   f(){st.slow=6;say('Kdo bo pa zdaj delal?',2.4,true)}},
+  strike:{n:'Stavka',        ico:'sign',    w:2,   f(){st.slow=4;say('Kdo bo pa zdaj delal?',2.4,true)}},
   insp:  {n:'Inšpekcija',    ico:'lens',    w:1.5, f(){st.frenzy=5;say('Mi smo samo na kosilu.',2.4,true)}},
 };
 
@@ -467,7 +467,7 @@ function reset(){
     holeL:0,holeR:0,tL:0,tR:0,pending:0,warn:null,shake:0,hitStop:0,flash:0,
     slow:0,frenzy:0,frenzyT:0,magnet:0,xxl:0,shield:0,burn:0,stun:0,wipe:0,
     drizzle:1,patT:2,puT:9,tax:[],bills:0,moved:0,bub:null,bubCd:0,laugh:0,scB:0,muB:0,hoB:0,perks:0});
-  P={capMul:1,magR:0,comboT:2.6,coinMul:1,coinW:0,startShield:0,net:0,holeRate:1,billMul:1,stunMul:1,crumb:0,puRate:1,scoreMul:1,n:{}};
+  P={capMul:1,magR:0,comboT:2.2,coinMul:1,coinW:0,startShield:0,net:0,holeRate:1,billMul:1,stunMul:1,crumb:0,puRate:1,scoreMul:1,n:{}};
   items=[];parts=[];floats=[];queue=[];capFly=null;die=null;
   if(typeof perkUI==='function'&&$('perkL')) perkUI();
   Object.assign(pl,{x:180,tx:180,tilt:0,sq:0,sqv:0,hw:32,hop:0,face:1,gone:false});
@@ -613,7 +613,7 @@ function shrink(fr){
 function eaten(){
   if(st.mode!=='play') return;
   if(P.net>0){
-    P.net=0; shrink(.35); st.warn=null; st.pending=0; pl.hop=1; SFX.pu(); vib([30,30,30]);
+    P.net=0; shrink(.28); st.warn=null; st.pending=0; pl.hop=1; SFX.pu(); vib([30,30,30]);
     float(pl.x,FLOOR_Y-RIM-30,'SOCIALNA MREŽA!',C.gold,17); ring(pl.x,FLOOR_Y-30,C.paper,90); say('Kdo je pa to plačal?',2.4,true);
     return;
   }
@@ -679,9 +679,9 @@ function spawner(dt){
   for(let i=queue.length-1;i>=0;i--){const q=queue[i];q.t-=dt;if(q.t<=0){queue.splice(i,1);q.fn();}}
   if(!st.spawnOn) return;
   st.drizzle-=dt;
-  if(st.drizzle<=0){st.drizzle+=rnd(.6,1.4)/cfg.rate; if(Math.random()<cfg.bad)spawnBad(); else spawnGood();}
-  st.patT-=dt; if(st.patT<=0){st.patT=rnd(3.4,5.8);pattern();}
-  st.puT-=dt; if(st.puT<=0){st.puT=rnd(11,17)/P.puRate;spawnPU();}
+  if(st.drizzle<=0){st.drizzle+=rnd(.6,1.4)/cfg.rate; if(Math.random()<cfg.bad&&!(st.course===0&&st.courseT<3.5))spawnBad(); else spawnGood();}   // prve sekunde brez pasti
+  st.patT-=dt; if(st.patT<=0){st.patT=rnd(3,5);pattern();}
+  st.puT-=dt; if(st.puT<=0){st.puT=rnd(13,20)/P.puRate;spawnPU();}
   if(st.tax.length&&st.courseT>=st.tax[0]){st.tax.shift();spawnTax();}
   if(st.frenzy>0){st.frenzyT-=dt;if(st.frenzyT<=0){st.frenzyT=.13;spawn(Math.random()<.7?'coin':'chunk',pickX(),{sway:0});}}
 }
@@ -731,13 +731,13 @@ function hit(it){
   st.streak=0; st.mult=1; st.streakT=0; st.muB=1;
   pl.sqv=11; st.shake=Math.max(st.shake,7); vib(40); st.laugh=1;
   if(it.type==='fork'){
-    st.stun=P.stunMul; SFX.thud(); float(pl.x,rimY-20,'AU!',C.coral,18); burst(pl.x,rimY,9,C.coral,{sz:1.2,sp:130});
+    st.stun=1.2*P.stunMul; SFX.thud(); float(pl.x,rimY-20,'AU!',C.coral,18); burst(pl.x,rimY,9,C.coral,{sz:1.2,sp:130});
     if(Math.random()<.5) say(pick(SAY.hit));
   } else if(it.type==='cigar'){
     st.burn=6; st.xxl=0; SFX.thud(); float(pl.x,rimY-20,'KAPA GORI!',C.coral,15); burst(pl.x,rimY,12,'#cfc6e8',{sh:'smoke',sz:2.4,sp:50,g:-90,t:1.6});
   } else {
     SFX.bill(); float(pl.x,rimY-22,'RAČUN PLAČAŠ TI',C.coral,14); burst(pl.x,rimY,8,C.paper,{sz:1.4,sp:120});
-    st.bills++; bite(24*P.billMul,null,true); say(pick(SAY.bill),2.2,true);
+    st.bills++; bite(28*P.billMul,null,true); say(pick(SAY.bill),2.2,true);
   }
 }
 function land(it){
@@ -754,7 +754,7 @@ function startGame(){
 }
 function startCourse(i){
   st.course=i; st.courseT=0; st.spawnOn=true; st.clearT=0; cfg=hod(i);
-  st.drizzle=.9; st.patT=1.8; st.puT=Math.min(st.puT,rnd(5,9)); st.tax=[rnd(5,8),rnd(13.5,18)];
+  st.drizzle=.9; st.patT=1.8; st.puT=Math.min(st.puT,rnd(6,11)); st.tax=[rnd(3.5,5.5),rnd(9.5,12.5)];
   if(P.startShield) st.shield=Math.max(st.shield,P.startShield);
   $('courseL').textContent=(i+1)+'. hod · '+cfg.n;
   banner((i+1)+'. hod',cfg.n); SFX.course(); say(cfg.say,2.8,true);
@@ -1114,7 +1114,7 @@ function drawBubble(){
 }
 function drawBuffs(){
   if(st.mode==='start'||st.mode==='over') return;
-  const L=[['magnet',st.magnet,8,0],['cap',st.xxl,10,0],['sign',st.slow,6,0],['lens',st.frenzy,5,0],['cap',st.burn,6,1]];
+  const L=[['magnet',st.magnet,6,0],['cap',st.xxl,7,0],['sign',st.slow,4,0],['lens',st.frenzy,5,0],['cap',st.burn,6,1]];
   let y=TABLE_Y+66;
   for(const [ic,v,max,bad] of L){
     if(v<=0) continue;
