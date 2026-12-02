@@ -240,7 +240,7 @@ body{background:var(--bank)}
 <main id="app">
 <section class="play" aria-label="Kalkulator: odgovarjaj z da ali ne">
   <div class="pan me"><div class="vz" aria-hidden="true"><svg id="pile" viewBox="-160 -160 320 172"></svg></div><span class="l">Zakon ti prinese</span><span class="num" id="sum">0 €</span></div>
-  <div class="pan st"><div class="vz" aria-hidden="true"><svg id="hole" viewBox="-160 -160 320 172"></svg></div><span class="l">Državo stane</span><span class="num" id="cost">0 €</span><span class="sb" id="costL"></span><ul class="ml" id="ml"></ul></div>
+  <div class="pan st"><div class="vz" aria-hidden="true"><svg id="hole" viewBox="-160 -160 320 172"></svg></div><span class="l">Državo stane na leto</span><span class="num" id="cost">0 €</span><span class="sb" id="costL"></span><ul class="ml" id="ml"></ul></div>
   <div class="deck" id="deck"></div>
   <div class="fb" id="fb" role="status" aria-live="polite"></div>
   <div class="keys">
@@ -283,7 +283,7 @@ body{background:var(--bank)}
     <div class="costs">
       <h2>Koliko državo stane vsak ukrep?</h2>
       <p>Neposredni učinek na javne finance v letu 2027 po oceni Fiskalnega sveta. Plačamo ga vsi, ne glede na to, kaj dobiš ti.</p>
-      <table class="ct"><thead><tr><th scope="col">Ukrep</th><th scope="col">Državo stane</th><th scope="col">Tebi prinese</th></tr></thead><tbody id="ctB"></tbody><tfoot><tr><td>Skupaj</td><td>1.195 mio €</td><td id="ctT"></td></tr></tfoot></table>
+      <table class="ct"><thead><tr><th scope="col">Ukrep</th><th scope="col">Državo stane na leto</th><th scope="col">Tebi prinese</th></tr></thead><tbody id="ctB"></tbody><tfoot><tr><td>Skupaj</td><td>1.195 mio €</td><td id="ctT"></td></tr></tfoot></table>
     </div>
 
     <div class="dist">
@@ -393,7 +393,7 @@ const Q=[
  {id:'vis',k:'kap',q:'Ali zaslužiš več kot 7.500 € bruto na mesec?',v:3465,n:'Razvojna kapica',y:'Nad 7.500 € ni več prispevkov. Primer: 10.000 € bruto.',x:'Kapice ne dobiš. Kot skoraj nihče.'},
  {id:'brod',k:'kap',c:a=>a.vis,q:'Si Blaž Brodnjak?',v:197256,r:'vis',n:'Razvojna kapica za Blaža Brodnjaka',y:'16.438 € več na mesec. Čestitke!',x:'Škoda.',nx:1},
  {id:'jes',k:'hrana',q:'Kupuješ hrano?',h:'Kruh, mleko, meso, sadje.',v:0,n:'Nižji DDV na hrano',y:'DDV na osnovna živila pade z 9,5 na 5 %. Ni zagotovil, da se bo to zares poznalo na cenah.',x:'Potem tudi od nižjega DDV na hrano nimaš nič.'},
- {id:'ene',k:'ener',q:'Rabiš elektriko ali ogrevanje?',h:'Elektrika, plin, toplarna ali drva.',v:86,n:'Nižji DDV na energijo',s:'enkratno',y:'DDV pade na 9,5 %. A samo za devet mesecev.',x:'Potem tudi tega ne dobiš.'},
+ {id:'ene',k:'ener',q:'Plačuješ elektriko ali ogrevanje?',h:'Elektrika, plin, toplarna ali drva.',v:86,n:'Nižji DDV na energijo',s:'enkratno',y:'DDV pade na 9,5 %. A samo za devet mesecev.',x:'Potem tudi tega ne dobiš.'},
  {id:'naj',q:'Plačuješ najemnino?',v:0,n:'Najemnik',y:'Davek se zniža najemodajalcu. Tebi nič.',x:'Nič ne zamudiš. Najemniki ne dobijo nič.'},
  {id:'pok',k:'dolg',q:'Si v pokoju?',v:120,n:'Brez prispevka za dolgotrajno oskrbo',y:'Pokojnina ni več manjša za 1 %. Primer: 1.000 € na mesec.',x:'Potem tega odstotka ne dobiš.'},
  {id:'bliz',c:a=>a.pok===false,q:'Se ti bliža upokojitev?',v:null,m:'⚠',n:'Pogodba preneha samodejno',y:'Ko izpolniš pogoje, ti pogodba o zaposlitvi preneha že po zakonu.',x:'Enkrat se bo.',nx:1},
@@ -410,6 +410,8 @@ const Q=[
  {id:'kli',k:'klin',q:'Si lastnik zasebne klinike?',h:'S koncesijo.',v:null,m:'✓',n:'Dobiček klinike v žep',y:'Dobiček koncesije si lahko izplačaš.',x:'Potem ni dobička za v žep.'}
 ];
 const by={};Q.forEach(q=>by[q.id]=q);
+// analitika (Plausible, samo na zakonzabogate.si); props: rezultat, znesek, vprasanje, odgovor
+const track=(n,props)=>{try{if(window.plausible)plausible(n,props?{props}:undefined);}catch(e){}};
 // strošek države v letu 2027 (mio €, Fiskalni svet, tabela 1.1); q = kartica, pri kateri se ukrep pokaže; m:null = ni ocene
 const M=[
  {k:'hrana',q:'jes',n:'Nižji DDV na hrano',m:159},{k:'ener',q:'ene',n:'Nižji DDV na energijo',m:183},
@@ -529,9 +531,10 @@ function answer(yes){
   const off=(innerWidth/2+el.offsetWidth)*(yes?1:-1);
   requestAnimationFrame(()=>{el.style.transform=`translate(${off}px,40px) rotate(${yes?26:-26}deg)`;});
   setTimeout(()=>{
-    if(!started){started=true;fb(null);}
+    if(!started){started=true;fb(null);track('Kalkulator začetek');}
     else{
       const q=open()[0];A[q.id]=yes;hist.push(q.id);
+      track('Kalkulator odgovor',{vprasanje:q.q,id:q.id,odgovor:yes?'DA':'NE'});
       fb(q,yes);
     }
     busy=false;
@@ -583,11 +586,13 @@ function finish(){
   const max=Math.max(BR,t);
   ['wYou','wDv','wJa','wBr'].forEach(i=>$(i).style.width='0');
   setTimeout(()=>{$('wYou').style.width=t/max*100+'%';$('wDv').style.width=DV/max*100+'%';$('wBr').style.width=BR/max*100+'%';$('wJa').style.width=JA/max*100+'%';},250);
-  if(window.plausible)plausible('Kalkulator konec');
+  const res=A.brod?'Brodnjak':net<0?'Ni pisan zate':net<5000?'Tebi drobtine':'Pisan zate';
+  const raz=t<=0?'0 €':t<500?'do 500 €':t<2000?'500–2.000 €':t<5000?'2.000–5.000 €':t<20000?'5.000–20.000 €':'nad 20.000 €';
+  track('Kalkulator konec',{rezultat:res,znesek:raz,odgovori:hist.map(id=>id+':'+(A[id]?'DA':'NE')).join(' ')});
 }
-$('again').addEventListener('click',()=>{A={};hist=[];started=false;shown=0;cekN=0;costN=0;seenK=[];fb(null);document.body.classList.remove('done');scrollTo(0,0);draw();});
+$('again').addEventListener('click',()=>{track('Kalkulator še enkrat');A={};hist=[];started=false;shown=0;cekN=0;costN=0;seenK=[];fb(null);document.body.classList.remove('done');scrollTo(0,0);draw();});
 let sT=0;
-$('shareRes').addEventListener('click',async()=>{
+$('shareRes').addEventListener('click',async()=>{track('Kalkulator deli rezultat');
   const t=total(),url=location.href.split('#')[0],txt=`Interventni zakon mi prinese ${t?fmt(t)+' €':'0 €'}. Blažu Brodnjaku 197.256 €. Koliko pa tebi?`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:txt,url});return;}catch(e){if(e.name==='AbortError')return;}}
   let ok=false;try{await navigator.clipboard.writeText(txt+' '+url);ok=true;}catch(e){}
