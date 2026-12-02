@@ -42,15 +42,34 @@ body{background:var(--bank)}
 .topbar{background:var(--bank)}
 
 /* ---------- igra ---------- */
-.play{position:relative;height:calc(100vh - 89px);height:calc(100dvh - 89px);min-height:540px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:14px 16px 18px;
+.play{position:relative;height:calc(100vh - 89px);height:calc(100dvh - 89px);min-height:540px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 400px minmax(0,1fr);grid-template-rows:auto 1fr auto auto;column-gap:clamp(24px,4vw,64px);padding:16px clamp(16px,3vw,40px) 18px;
   background:repeating-conic-gradient(from 0deg at 50% 46%,var(--bank) 0 7.5deg,#D3DFC9 7.5deg 15deg)}
-.hud{width:min(400px,100%);z-index:3}
-.hud .r{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.hud .l{font:700 12px/1.2 var(--text);letter-spacing:.1em;text-transform:uppercase}
-.hud .sum{font:900 28px/1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
-.hud .sum.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
-@keyframes bump{40%{transform:scale(1.16) rotate(-2deg)}}
-.bar{height:10px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);margin-top:8px;overflow:hidden}
+.bar,.deck,.fb,.keys{grid-column:2}
+.bar{grid-row:1} .deck{grid-row:2} .fb{grid-row:3} .keys{grid-row:4}
+/* levo: tvoji cekinčki · desno: koliko stane državo */
+.pan{grid-row:1/-1;align-self:center;width:100%;max-width:300px;text-align:center;z-index:1}
+.pan.me{grid-column:1;justify-self:end} .pan.st{grid-column:3;justify-self:start}
+.pan .vz svg{display:block;width:100%;height:auto;overflow:visible}
+.pan .l{display:block;font:700 12px/1.2 var(--text);letter-spacing:.1em;text-transform:uppercase;margin-top:14px}
+.pan .num{display:block;font:900 clamp(34px,3.4vw,46px)/1 var(--disp);margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pan.st .num{color:#B93F1E}
+.pan .sb{display:block;font-weight:600;font-size:15px;line-height:1.3;margin-top:6px}
+.ceks[hidden]{display:none}
+.pan .sb{min-height:1.3em}
+.pan .unit{display:block;font-size:13px;color:#4c4560;margin-top:2px}
+.num.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{40%{transform:scale(1.14) rotate(-2deg)}}
+.ml{list-style:none;padding:0;margin:14px 0 0;text-align:left;font-size:14px;line-height:1.25}
+.ml li{display:flex;align-items:baseline;gap:8px;padding:4px 0}
+.ml li i{flex:1;border-bottom:2px dotted rgba(30,22,56,.35);transform:translateY(-3px);min-width:10px}
+.ml li b{font-weight:700;white-space:nowrap}
+.ml li.new{animation:mlnew 1s ease}
+@keyframes mlnew{0%{background:rgba(237,185,46,.9)}100%{background:transparent}}
+.hol{transform-box:fill-box;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.2,1.5,.4,1)}
+.cn{animation:cdrop .42s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cdrop{0%{transform:translateY(-60px);opacity:0}60%{opacity:1}}
+.fly{position:fixed;left:0;top:0;width:30px;height:30px;z-index:60;pointer-events:none}
+.bar{height:10px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold);box-shadow:inset 0 0 0 2px var(--ink);border-radius:99px;transition:width .35s ease}
 .deck{position:relative;width:min(400px,100%);margin:20px 0 30px;min-height:0}
 .card{position:absolute;inset:0;margin:auto;max-height:560px;display:flex;flex-direction:column;background:var(--paper);border-radius:28px;overflow:hidden;box-shadow:0 0 0 3px var(--ink),-7px 9px 0 var(--ink);
@@ -71,14 +90,13 @@ body{background:var(--bank)}
 .mk{position:absolute;top:22px;z-index:4;font:900 44px/1 var(--disp);padding:10px 16px 6px;border-radius:10px;border:5px solid;background:rgba(251,246,232,.94);opacity:0;pointer-events:none}
 .mk.da{left:20px;transform:rotate(-12deg);color:var(--violet);border-color:var(--violet)}
 .mk.ne{right:20px;transform:rotate(12deg);color:var(--coral);border-color:var(--coral)}
-/* velika napisa ob straneh (samo širok zaslon) */
-.side{position:absolute;top:44%;font:900 clamp(90px,13vw,200px)/1 var(--disp);color:var(--ink);opacity:.1;transform:translateY(-50%);pointer-events:none;transition:opacity .15s}
-.side.l{left:5%} .side.r{right:5%}
 /* odgovor zakona */
-.fb{width:min(400px,100%);min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.3;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s cubic-bezier(.2,1.3,.4,1);z-index:3}
+.fb{width:100%;min-height:82px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.3;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s cubic-bezier(.2,1.3,.4,1);z-index:3}
 .fb.on{opacity:1;transform:none}
 .fb b{font:900 22px/1 var(--disp);color:var(--gold);white-space:nowrap}
 .fb.zero b{color:#ff9a7c}
+.fb em{display:block;font-style:normal;margin-top:3px;color:#d9d2ea}
+.fb u{text-decoration:none;font-weight:700;color:#ff9a7c;white-space:nowrap}
 .keys{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px;z-index:3}
 .kb{border:0;cursor:pointer;display:grid;place-items:center;border-radius:50%;width:74px;height:74px;font:900 22px/1 var(--disp);color:var(--paper);box-shadow:0 0 0 3px var(--ink),-4px 5px 0 2px var(--ink);transition:transform .25s cubic-bezier(.2,1.6,.4,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .kb.ne{background:var(--coral)} .kb.da{background:var(--violet)}
@@ -117,6 +135,22 @@ body{background:var(--bank)}
 .cb .w{height:28px;margin-top:6px;background:var(--bank-2);border-radius:6px;overflow:hidden}
 .cb .w i{display:block;height:100%;width:0;min-width:2px;background:var(--ink);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .cb.you .w i{background:var(--coral)} .cb.br .w i{background:var(--gold)} .cb.dv .w i{background:var(--violet)}
+.costs{margin-top:54px}
+.costs h2{font:900 clamp(26px,3.6vw,42px)/1 var(--disp);text-transform:uppercase}
+.costs>p{margin-top:10px;max-width:60ch;color:#3d3456}
+.ct{width:100%;border-collapse:collapse;margin-top:20px;background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);font-size:16px}
+.ct th,.ct td{padding:11px 18px;text-align:right;border-bottom:1.5px solid rgba(30,22,56,.14);font-variant-numeric:tabular-nums}
+.ct th:first-child,.ct td:first-child{text-align:left}
+.ct thead th{font:700 12px/1.25 var(--text);letter-spacing:.1em;text-transform:uppercase;background:var(--bank-2)}
+.ct td b{font-weight:700;white-space:nowrap}
+.ct .br2{display:block;height:10px;background:var(--coral);border-radius:3px;margin:5px 0 0 auto;min-width:2px}
+.ct tr.y td:last-child b{color:var(--violet)}
+.ct td.z{color:var(--muted)}
+.ct tfoot td{font:900 clamp(18px,2.4vw,24px)/1.1 var(--disp);border-bottom:0;background:var(--ink);color:var(--paper);white-space:nowrap}
+.ct tfoot td:nth-child(2){color:#ff9a7c} .ct tfoot td:nth-child(3){color:var(--gold)}
+.ceks{display:flex;align-items:center;gap:16px;margin-top:14px;padding-top:12px;border-top:2px dashed rgba(30,22,56,.35)}
+.ceks svg{width:120px;flex:none;overflow:visible}
+.ceks b{display:block;font:900 24px/1.05 var(--disp)} .ceks span{font-size:13.5px;color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 .btn.again{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),-5px 6px 0 rgba(30,22,56,.35)}
 .btn.again b{background:var(--ink);color:var(--paper)}
@@ -139,10 +173,24 @@ body{background:var(--bank)}
 .method a{color:var(--violet)}
 .res .foot{color:#4c4560}
 
-@media (max-width:900px){.grid,.method{grid-template-columns:1fr}.side{display:none}}
-@media (max-width:720px){.play{height:calc(100vh - 73px);height:calc(100dvh - 73px);min-height:440px;padding:10px 16px 14px}.deck{margin:16px 0 26px}.keys{margin-top:12px}}
-@media (max-height:680px){.kb{width:62px;height:62px}.card .tx{padding:12px 18px 14px}.hud .sum{font-size:24px}.fb{min-height:54px;font-size:13px}}
-@media (prefers-reduced-motion:reduce){.card,.card.out,.fb,.bar i,.cb .w i{transition:none}.hud .sum.bump{animation:none}}
+@media (max-width:900px){.grid,.method{grid-template-columns:1fr}}
+@media (max-width:999px){
+  .play{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:10px;padding-inline:max(16px,calc((100% - 420px)/2))}
+  .bar,.deck,.fb,.keys{grid-column:1/-1}
+  .bar{grid-row:2;margin-top:10px} .deck{grid-row:3} .fb{grid-row:4} .keys{grid-row:5}
+  .pan{grid-row:1;max-width:none;display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:7px;align-items:center;text-align:left}
+  .pan.me{grid-column:1} .pan.st{grid-column:2;grid-template-columns:minmax(0,1fr) 48px;text-align:right}
+  .pan .vz{grid-row:1/4;grid-column:1} .pan.st .vz{grid-column:2}
+  .pan .l{font-size:10px;letter-spacing:.03em;margin:0;white-space:nowrap} .pan .num{font-size:clamp(15px,4.8vw,22px);margin-top:2px}
+  .pan .sb{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pan .unit,.ml{display:none}
+  .pan.st>*:not(.vz){grid-column:1}
+}
+@media (max-width:720px){.ct{font-size:14.5px}.ct th,.ct td{padding:9px 10px}.ct tfoot td{white-space:normal}.play{height:calc(100vh - 73px);height:calc(100dvh - 73px);min-height:440px;padding:10px 16px 14px}.deck{margin:16px 0 26px}.keys{margin-top:12px}}
+@media (min-width:1000px) and (max-height:790px){.pan .vz{width:62%;margin:auto}.pan .l{margin-top:8px}.pan .num{font-size:32px}.ml{font-size:13px;margin-top:8px}.ml li{padding:2.5px 0}}
+@media (max-width:345px){.pan{grid-template-columns:34px minmax(0,1fr)}.pan.st{grid-template-columns:minmax(0,1fr) 34px}.pan .l{font-size:9px}}
+@media (max-height:680px){.kb{width:62px;height:62px}.card .tx{padding:12px 18px 14px}.fb{min-height:72px;font-size:12.5px;line-height:1.25}}
+@media (prefers-reduced-motion:reduce){.card,.card.out,.fb,.bar i,.cb .w i{transition:none}.num.bump,.cn,.ml li.new{animation:none}.hol{transition:none}}
 </style>
 </head>
 <body>
@@ -161,11 +209,9 @@ body{background:var(--bank)}
 
 <main id="app">
 <section class="play" aria-label="Kalkulator: odgovarjaj z da ali ne">
-  <span class="side l" id="sideNe" aria-hidden="true">NE</span><span class="side r" id="sideDa" aria-hidden="true">DA</span>
-  <div class="hud">
-    <div class="r"><span class="l">Zakon ti prinese</span><span class="sum" id="sum">0 €</span></div>
-    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  </div>
+  <div class="pan me"><div class="vz" aria-hidden="true"><svg id="pile" viewBox="-160 -160 320 172"></svg></div><span class="l">Zakon ti prinese</span><span class="num" id="sum">0 €</span><span class="sb" id="cek"></span><span class="unit" id="unit">1 cekinček = 25 €</span></div>
+  <div class="pan st"><div class="vz" aria-hidden="true"><svg id="hole" viewBox="-160 -160 320 172"></svg></div><span class="l">Državo stane</span><span class="num" id="cost">0 €</span><span class="sb" id="costL"></span><ul class="ml" id="ml"></ul></div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   <div class="deck" id="deck"></div>
   <div class="fb" id="fb" role="status" aria-live="polite"></div>
   <div class="keys">
@@ -185,6 +231,7 @@ body{background:var(--bank)}
           <div class="rh"><b>Tvoj račun</b><span>Interventni zakon · leto 2027</span></div>
           <div id="rows"></div>
           <div class="rtot"><span>Zakon ti prinese v letu 2027</span><b id="rTot"></b></div>
+          <div class="ceks"><svg id="pileR" viewBox="-160 -160 320 172" aria-hidden="true"></svg><div><b id="rCek"></b><span>1 cekinček = 25 €</span></div></div>
         </div>
         <div class="hole"><b>−561 €</b><p>Toliko bi prišlo nate, če bi luknjo v javnih financah za leto 2027 razdelili na vse prebivalce.</p></div>
       </div>
@@ -201,6 +248,12 @@ body{background:var(--bank)}
           <button class="btn again" type="button" id="again"><b>↻</b>Še enkrat</button>
         </div>
       </div>
+    </div>
+
+    <div class="costs">
+      <h2>Koliko državo stane vsak ukrep?</h2>
+      <p>Neposredni učinek na javne finance v letu 2027 po oceni Fiskalnega sveta. Plačamo ga vsi, ne glede na to, kaj dobiš ti.</p>
+      <table class="ct"><thead><tr><th scope="col">Ukrep</th><th scope="col">Državo stane</th><th scope="col">Tebi prinese</th></tr></thead><tbody id="ctB"></tbody><tfoot><tr><td>Skupaj</td><td>1.195 mio €</td><td id="ctT"></td></tr></tfoot></table>
     </div>
 
     <div class="ref">
@@ -227,12 +280,13 @@ body{background:var(--bank)}
             <li><b>Hrana:</b> DDV na 15 osnovnih živil z 9,5 na 5 %. Fiskalni svet: 159 mio € v letu 2027, deljeno z 2,13 mio prebivalcev = 75 €, če trgovci znižanje v celoti prenesejo v cene.</li>
             <li><b>Elektrika, plin, daljinsko ogrevanje, drva:</b> DDV z 22 na 9,5 % za 9 mesecev. Fiskalni svet: 183 mio €, na prebivalca 86 €, enkratno.</li>
             <li><b>Upokojenci:</b> brez prispevka za dolgotrajno oskrbo (1 % neto pokojnine). Primer: 1.000 € na mesec.</li>
-            <li><b>Polna pokojnina ob delu:</b> namesto 40 % vsa pokojnina. Primer po podatkih ZPIZ za september 2026: povprečno 506 € bruto zdaj, polna pa 1.265 €. Znesek je bruto.</li>
+            <li><b>Polna pokojnina ob delu:</b> upokojenec, ki dela naprej, bi namesto 40 % (po treh letih 20 %) dobival vso pokojnino. V kalkulatorju je prikazan le strošek za državo.</li>
             <li><b>Kapica:</b> neto razlika pri 10.000 € bruto na mesec; za Blaža Brodnjaka po javno objavljenih prejemkih (glej Brodnjakova kapica).</li>
             <li><b>Najem:</b> stopnja s 25 na 15 %, za najem mladim do 30 let ali staršem z otrokom, ki tam stalno živijo, na 5 %. Primer: 1.000 € na mesec, normirani stroški 10 %.</li>
             <li><b>Popoldanski s.p.:</b> primer 30.000 € prihodkov, dohodnina 2.600 € → 1.200 €, in brez prispevka za dolgotrajno oskrbo (≈ 77 €).</li>
             <li><b>Mikro s.p.:</b> po predlogu zakona prispevki s približno 650 na 250 € na mesec; po oceni Fiskalnega sveta največ 24 mesecev.</li>
             <li><b>Upokojitev:</b> pogodba o zaposlitvi bi prenehala po samem zakonu; delavec lahko 90 dni prej predlaga nadaljevanje, delodajalec ga lahko z utemeljenimi razlogi zavrne (24. člen predloga).</li>
+            <li><b>Stroški po ukrepih:</b> tabela 1.1 v analizi Fiskalnega sveta. Vrstice so zaokrožene, zato se njihova vsota za 1 mio € razlikuje od skupnega zneska. Za Airbnb, zasebne klinike in znižanje davka na najem na 5 % ocene ni. Strošek se v kalkulatorju sešteva ne glede na odgovor. »Popoldanski s.p.« in »polni s.p.« sta v tabeli skupaj.</li>
             <li><b>Luknja:</b> neposredni učinek zakona v letu 2027 je po oceni Fiskalnega sveta 1.195 mio €, deljeno z 2,13 mio prebivalcev = 561 €. Vključuje tudi začasne ukrepe, zato ni trajen letni strošek. Povratni učinki gospodarske rasti bi po tej analizi kratkoročno pokrili približno četrtino.</li>
           </ul>
         </div>
@@ -280,10 +334,7 @@ const ART={
   jes:pic(GO,'#F2C64A',tla()+`<path d="M44 214 V158 Q40 118 92 116 H140 Q190 118 186 158 V214 Z" fill="#C98B3C" ${st}/><path d="M78 124 L94 150 M110 122 L126 148 M142 124 L156 148" ${st}/><path d="M214 214 V120 L234 92 H274 L294 120 V214 Z" fill="${PA}" ${st}/><path d="M214 120 H294 M234 92 V72 H274 V92" fill="${L}" ${st}/><rect x="216" y="146" width="76" height="34" fill="${V}"/><text x="254" y="171" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="20" fill="${PA}">MLEKO</text><path d="M324 172 c-12 -12 -32 -2 -30 18 c2 18 18 28 30 22 c12 6 28 -4 30 -22 c2 -20 -18 -30 -30 -18 Z" fill="${CO}" ${st}/><path d="M324 170 q0 -14 10 -20" fill="none" ${st}/>`),
   ene:pic(V,'#5240C4',`<path d="M180 34 c-46 0 -74 32 -74 70 c0 34 26 46 34 70 h80 c8 -24 34 -36 34 -70 c0 -38 -28 -70 -74 -70 Z" fill="${GO}" ${st}/><rect x="146" y="174" width="68" height="16" rx="6" fill="${PA}" ${st}/><rect x="150" y="192" width="60" height="16" rx="6" fill="${PA}" ${st}/><path d="M192 62 L160 112 H182 L168 150 L206 96 H184 Z" fill="${PA}" ${st}/><path d="M70 60 L44 46 M62 108 H30 M290 60 L316 46 M298 108 H330" stroke="${GO}" stroke-width="8" stroke-linecap="round"/>`),
   naj:pic(L,'#BFB0F4',`<g transform="rotate(-18 180 120)"><circle cx="106" cy="120" r="50" fill="${GO}" ${st}/><circle cx="106" cy="120" r="20" fill="${L}" ${st}/><path d="M154 108 H302 V168 H278 V134 H258 V156 H236 V134 H154 Z" fill="${GO}" ${st}/></g>`+at(300,86,1,`<rect x="-52" y="-24" width="104" height="46" rx="7" fill="${PA}" ${st}/><text y="9" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="25" fill="${I}">NAJEM</text>`,8)),
-  zdr:pic('#F2D9CF','#ECCBBE',tla()+at(58,214,.52,LJUDJE[2](V,'#F2D9CF'))+at(128,214,.52,LJUDJE[5](V,'#F2D9CF'))+at(192,214,.52,LJUDJE[0](V,'#F2D9CF'))+`<rect x="248" y="76" width="84" height="138" fill="${PA}" ${st}/><circle cx="316" cy="150" r="5" fill="${I}"/>`+at(290,112,.8,cross)+at(127,66,.5,clock)),
   pok:pic(CO,'#E9714E',tla()+at(180,214,.6,upokojenec(PA,CO))),
-  delp:pic(CO,'#E9714E',tla()+at(140,214,.6,upokojenec(PA,CO))+at(254,208,.9,bag('100 %'))),
-  sluz:pic('#F3EAD3','#EBDFC0',tla()+at(82,214,.62,LJUDJE[0](V,'#F3EAD3'))+at(180,214,.62,sestra(V,'#F3EAD3'))+at(278,214,.62,LJUDJE[3](V,'#F3EAD3'))),
   bliz:pic(L,'#BFB0F4',`<g transform="rotate(-5 180 120)"><path d="M96 24 H222 L264 64 V222 H96 Z" fill="${PA}" ${st}/><path d="M222 24 V64 H264" fill="${L}" ${st}/><text x="180" y="98" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="26" fill="${I}">POGODBA</text><path d="M122 126 H238 M122 150 H238 M122 174 H196" stroke="${I}" stroke-width="5" opacity=".35"/><path d="M110 196 L252 72 M110 72 L252 196" stroke="${CO}" stroke-width="13" stroke-linecap="round"/></g>`),
   odd:pic(GO,'#F2C64A',tla()+at(140,214,.76,house(V))+at(256,214,1,`<rect x="-5" y="-96" width="10" height="96" fill="${I}"/><g transform="rotate(-5)"><rect x="-58" y="-134" width="116" height="48" rx="7" fill="${PA}" ${st}/><text y="-101" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="27" fill="${I}">NAJEM</text></g>`)),
   oddm:pic('#F2D9CF','#ECCBBE',tla()+at(118,214,.7,house(GO))+at(226,214,.6,student(V,'#F2D9CF'))+at(294,214,.6,otrok(V,'#F2D9CF'))),
@@ -298,26 +349,68 @@ const ART={
 
 // ---------- vprašanja (samo da / ne); v = znesek za leto 2027 v € ----------
 const Q=[
- {id:'jes',q:'Ješ?',h:'Kruh, mleko, meso, sadje.',v:75,n:'Nižji DDV na hrano',y:'DDV na osnovna živila pade z 9,5 na 5 %.',x:'Potem tudi od nižjega DDV na hrano nimaš nič.'},
- {id:'ene',q:'Rabiš elektriko ali ogrevanje?',h:'Elektrika, plin, toplarna ali drva.',v:86,n:'Nižji DDV na energijo',s:'enkratno',y:'DDV pade na 9,5 %. A samo za devet mesecev.',x:'Potem tudi tega ne dobiš.'},
+ {id:'jes',k:'hrana',q:'Ješ?',h:'Kruh, mleko, meso, sadje.',v:75,n:'Nižji DDV na hrano',y:'DDV na osnovna živila pade z 9,5 na 5 %.',x:'Potem tudi od nižjega DDV na hrano nimaš nič.'},
+ {id:'ene',k:'ener',q:'Rabiš elektriko ali ogrevanje?',h:'Elektrika, plin, toplarna ali drva.',v:86,n:'Nižji DDV na energijo',s:'enkratno',y:'DDV pade na 9,5 %. A samo za devet mesecev.',x:'Potem tudi tega ne dobiš.'},
  {id:'naj',q:'Plačuješ najemnino?',v:0,n:'Najemnik',y:'Davek se zniža najemodajalcu. Tebi nič.',x:'Nič ne zamudiš. Najemniki ne dobijo nič.'},
- {id:'zdr',q:'Čakaš na zdravnika?',v:0,n:'V čakalni vrsti',y:'Zdravniki iz bolnišnic bi smeli do 8 ur na teden delati pri zasebniku.',x:'Lepo. Ostani na zdravju.'},
- {id:'pok',q:'Si v pokoju?',v:120,n:'Brez prispevka za dolgotrajno oskrbo',y:'Pokojnina ni več manjša za 1 %. Primer: 1.000 € na mesec.',x:'Potem tega odstotka ne dobiš.'},
- {id:'delp',c:a=>a.pok,q:'Ob pokojnini še delaš?',v:9110,n:'Polna pokojnina ob delu',s:'bruto',y:'Namesto 40 % dobiš vso pokojnino. Primer: 1.265 € bruto.',x:'Potem dodatka ni.'},
- {id:'sluz',c:a=>a.pok===false,q:'Si v službi?',v:0,n:'V službi',y:'Samo zato, ker delaš, ne dobiš nič.',x:'Tudi za to zakon nima nič.'},
- {id:'bliz',c:a=>a.sluz,q:'Se ti bliža upokojitev?',v:null,m:'⚠',n:'Pogodba preneha samodejno',y:'Ko izpolniš pogoje, ti pogodba o zaposlitvi preneha že po zakonu.',x:'Enkrat se bo.',nx:1},
- {id:'odd',q:'Oddajaš stanovanje?',v:1080,n:'Nižji davek na najem',y:'Davek pade s 25 na 15 %. Primer: 1.000 € najemnine.',x:'Potem nižji davek na najem ni zate.'},
- {id:'oddm',c:a=>a.odd,q:'Ga oddajaš mladim ali družini z otrokom?',h:'Mladim do 30 let ali staršem z otrokom do 18 let.',v:2160,r:'odd',n:'Najnižji davek na najem',y:'Potem je davek samo 5 %.',x:'Ostane ti 15 %.',nx:1},
- {id:'air',q:'Imaš stanovanje na Airbnbju?',v:null,m:'365 dni',n:'Airbnb brez omejitve v letu 2027',y:'V letu 2027 oddajanje ni časovno omejeno.',x:'Potem te omejitve ne zanimajo.'},
+ {id:'pok',k:'dolg',q:'Si v pokoju?',v:120,n:'Brez prispevka za dolgotrajno oskrbo',y:'Pokojnina ni več manjša za 1 %. Primer: 1.000 € na mesec.',x:'Potem tega odstotka ne dobiš.'},
+ {id:'bliz',c:a=>a.pok===false,q:'Se ti bliža upokojitev?',v:null,m:'⚠',n:'Pogodba preneha samodejno',y:'Ko izpolniš pogoje, ti pogodba o zaposlitvi preneha že po zakonu.',x:'Enkrat se bo.',nx:1},
+ {id:'odd',k:'najem',q:'Oddajaš stanovanje?',v:1080,n:'Nižji davek na najem',y:'Davek pade s 25 na 15 %. Primer: 1.000 € najemnine.',x:'Potem nižji davek na najem ni zate.'},
+ {id:'oddm',k:'najem',c:a=>a.odd,q:'Ga oddajaš mladim ali družini z otrokom?',h:'Mladim do 30 let ali staršem z otrokom do 18 let.',v:2160,r:'odd',n:'Najnižji davek na najem',y:'Potem je davek samo 5 %.',x:'Ostane ti 15 %.',nx:1},
+ {id:'air',k:'airb',q:'Imaš stanovanje na Airbnbju?',v:null,m:'365 dni',n:'Airbnb brez omejitve v letu 2027',y:'V letu 2027 oddajanje ni časovno omejeno.',x:'Potem te omejitve ne zanimajo.'},
  {id:'sp',q:'Imaš s.p.?',v:0,hide:1,n:'s.p.',y:'Odvisno, kakšen.',x:'Potem ni davčnega darila.'},
- {id:'pop',c:a=>a.sp,q:'Je to postranski posel?',h:'Popoldanski s.p.',v:1477,n:'Popoldanski s.p.',y:'Primer: 30.000 € prihodkov. Dohodnina pade z 2.600 na 1.200 €.',x:'Torej polni s.p.',nx:1},
- {id:'mik',c:a=>a.sp&&a.pop===false,q:'Imaš manj kot 18.000 € prihodkov na leto?',v:4800,n:'Mikro s.p.',s:'največ 24 mesecev',y:'Prispevki padejo s približno 650 na 250 € na mesec. Za največ 24 mesecev.',x:'Do 60.000 € prihodkov se ti priznani stroški ne spremenijo.'},
- {id:'kli',q:'Imaš zasebno kliniko?',h:'S koncesijo.',v:null,m:'✓',n:'Dobiček klinike v žep',y:'Dobiček koncesije si lahko izplačaš.',x:'Potem ni dobička za v žep.'},
- {id:'vis',c:a=>a.sluz||a.delp,q:'Zaslužiš več kot 7.500 € bruto na mesec?',v:3465,n:'Razvojna kapica',y:'Nad 7.500 € ni več prispevkov. Primer: 10.000 € bruto.',x:'Kapice ne dobiš. Kot skoraj nihče.'},
- {id:'brod',c:a=>a.vis,q:'Si Blaž Brodnjak?',v:197256,r:'vis',n:'Razvojna kapica za Blaža Brodnjaka',y:'16.438 € več na mesec. Čestitke!',x:'Škoda.',nx:1}
+ {id:'pop',k:'norm',c:a=>a.sp,q:'Je to postranski posel?',h:'Popoldanski s.p.',v:1477,n:'Popoldanski s.p.',y:'Primer: 30.000 € prihodkov. Dohodnina pade z 2.600 na 1.200 €.',x:'Torej polni s.p.',nx:1},
+ {id:'mik',k:'mikro',c:a=>a.sp&&a.pop===false,q:'Imaš manj kot 18.000 € prihodkov na leto?',v:4800,n:'Mikro s.p.',s:'največ 24 mesecev',y:'Prispevki padejo s približno 650 na 250 € na mesec. Za največ 24 mesecev.',x:'Do 60.000 € prihodkov se ti priznani stroški ne spremenijo.'},
+ {id:'kli',k:'klin',q:'Imaš zasebno kliniko?',h:'S koncesijo.',v:null,m:'✓',n:'Dobiček klinike v žep',y:'Dobiček koncesije si lahko izplačaš.',x:'Potem ni dobička za v žep.'},
+ {id:'vis',k:'kap',q:'Zaslužiš več kot 7.500 € bruto na mesec?',v:3465,n:'Razvojna kapica',y:'Nad 7.500 € ni več prispevkov. Primer: 10.000 € bruto.',x:'Kapice ne dobiš. Kot skoraj nihče.'},
+ {id:'brod',k:'kap',c:a=>a.vis,q:'Si Blaž Brodnjak?',v:197256,r:'vis',n:'Razvojna kapica za Blaža Brodnjaka',y:'16.438 € več na mesec. Čestitke!',x:'Škoda.',nx:1}
 ];
 const by={};Q.forEach(q=>by[q.id]=q);
-let A={},hist=[],started=false,busy=false,shown=0;
+// strošek države v letu 2027 (mio €, Fiskalni svet, tabela 1.1); q = kartica, pri kateri se ukrep pokaže; m:null = ni ocene
+const M=[
+ {k:'hrana',q:'jes',n:'Nižji DDV na hrano',m:159},{k:'ener',q:'ene',n:'Nižji DDV na energijo',m:183},
+ {k:'dolg',q:'pok',n:'Ukinitev prispevka za dolgotrajno oskrbo',t:'Dolgotrajna oskrba',m:81},{k:'pens',q:'pok',n:'Polna pokojnina ob delu',m:257},
+ {k:'najem',q:'odd',n:'Nižji davek na najem',m:40},{k:'airb',q:'air',n:'Airbnb brez omejitve',m:null},
+ {k:'norm',q:'pop',n:'Normirani s.p.',m:79},{k:'mikro',q:'mik',n:'Mikro s.p.',m:132},
+ {k:'klin',q:'kli',n:'Dobiček zasebnih klinik',m:null},{k:'kap',q:'vis',n:'Razvojna kapica',m:265}];
+const MT=1195;
+// ukrep je »odkrit«, ko je njegova kartica odgovorjena ali je zaradi odgovorov ne bo več
+const dead=q=>{if(!q.c||A[q.id]!==undefined)return false;if(q.id==='pop')return A.sp===false;if(q.id==='mik')return A.sp===false||A.pop===true;return false;};
+const seen=()=>M.filter(x=>A[x.q]!==undefined||dead(by[x.q]));
+const costSum=l=>Math.min(MT,l.reduce((t,x)=>t+(x.m||0),0));
+const yours=k=>Q.reduce((t,q)=>t+(q.k===k&&A[q.id]&&q.v&&!Q.some(o=>o.r===q.id&&A[o.id])?q.v:0),0);
+// cekinčki
+const CEK=25;
+const cekW=n=>{const h=n%100;return fmt(n)+' '+(h===1?'cekinček':h===2?'cekinčka':h===3||h===4?'cekinčki':'cekinčkov');};
+const PO=[4,5,3,6,2,7,1,8,0],small=()=>innerWidth<1000;
+// do 40 cekinčkov (na telefonu do 10) je narisan vsak, večji kupi so narisani strnjeno; točno število je v napisu
+const drawn=(n,sm)=>{const a=sm?10:40,b=sm?24:100;return n<=a?n:Math.min(b,a+Math.round((b-a)*Math.log(n/a)/Math.log(8000/a)));};
+function pile(svg,n,prev){
+  const sm=svg.id==='pile'&&small(),N=drawn(n,sm),P0=drawn(prev,sm),h=Array(9).fill(0);
+  svg.setAttribute('viewBox',sm?'-92 -84 184 96':'-160 -160 320 172');
+  for(let i=0;i<N;i++){let b=4,r=1e9;for(const j of PO){const x=h[j]+2.1*Math.abs(j-4);if(x<r-1e-9){r=x;b=j;}}h[b]++;}
+  let o=`<ellipse cx="0" cy="3" rx="${sm?84:150}" ry="9" fill="#1E1638" opacity=".16"/>`,idx=0;
+  for(const j of [0,8,1,7,2,6,3,5,4])for(let k=0;k<h[j];k++){
+    const x=(j-4)*33+((j*7+k*13)%5-2),y=-7-k*8.4,nw=idx>=P0;
+    o+=`<g${nw?` class="cn" style="animation-delay:${Math.min(1,(idx-P0)*.03).toFixed(2)}s"`:''}><path d="M${x-20} ${y} v7 a20 6.5 0 0 0 40 0 v-7 Z" fill="#D9A21F" stroke="#1E1638" stroke-width="2.6"/><path d="M${x-11} ${y+6} v5 M${x} ${y+7} v5 M${x+11} ${y+6} v5" stroke="#9C7212" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="20" ry="6.5" fill="#F2C64A" stroke="#1E1638" stroke-width="2.6"/>${k===h[j]-1?`<ellipse cx="${x}" cy="${y}" rx="13" ry="4" fill="none" stroke="#C8901A" stroke-width="1.6"/>`:''}</g>`;idx++;
+  }
+  svg.innerHTML=o;
+}
+function hole(f){
+  $('hole').setAttribute('viewBox',small()?'-160 -124 320 128':'-160 -160 320 172');
+  if(!$('hol'))$('hole').innerHTML='<g class="hol" id="hol"><ellipse cx="0" cy="-60" rx="156" ry="58" fill="#1E1638"/><ellipse cx="0" cy="-54" rx="134" ry="43" fill="#0d0a14"/></g>';
+  $('hol').style.transform=`scale(${(.14+.86*Math.sqrt(f)).toFixed(3)})`;
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fly(n,fx,fy,tx,ty,wait){
+  if(still)return;
+  for(let i=0;i<n;i++){
+    const e=document.createElement('div');e.className='fly';e.innerHTML='<svg viewBox="-26 -26 52 52">'+coin(0,0,21)+'</svg>';document.body.appendChild(e);
+    const a=(i*53%80)-40,b=(i*37%60)-30;
+    e.animate([{transform:`translate(${fx+a}px,${fy+b}px) scale(.4)`,opacity:0},{transform:`translate(${(fx+tx)/2+a}px,${Math.min(fy,ty)-60+b}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:.9}],{duration:620,delay:(wait||0)+i*55,easing:'cubic-bezier(.4,.1,.6,1)',fill:'backwards'}).onfinish=()=>e.remove();
+  }
+}
+const mid=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2-15,r.top+r.height/2-15];};
+let A={},hist=[],started=false,busy=false,shown=0,cekN=0,costN=0,seenK=[];
 const open=()=>Q.filter(q=>A[q.id]===undefined&&(!q.c||q.c(A)));
 const total=()=>Q.reduce((t,q)=>t+(A[q.id]&&q.v&&!Q.some(o=>o.r===q.id&&A[o.id])?q.v:0),0);
 
@@ -336,7 +429,24 @@ function draw(){
   const n=hist.length,left=open().length;
   $('bar').style.width=(started?n/(n+left)*100:0)+'%';
   $('bUndo').disabled=!started;
-  countTo(total());
+  countTo(total());panels();
+}
+function panels(){
+  const n=Math.floor(total()/CEK);
+  pile($('pile'),n,Math.min(cekN,n));$('cek').textContent=n?cekW(n):'';$('unit').style.visibility=n?'':'hidden';
+  const l=seen(),c=costSum(l),now=l.map(x=>x.k),add=l.filter(x=>!seenK.includes(x.k));
+  hole(c/MT);
+  const el=$('cost');el.textContent=c?fmt(c)+' mio €':'0 €';
+  if(c!==costN){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+  const plus=add.reduce((t,x)=>t+(x.m||0),0);
+  $('costL').textContent=plus&&c>costN?'+'+plus+' mio €':'';
+  $('ml').innerHTML=l.slice().reverse().map(x=>`<li class="${add.includes(x)?'new':''}"><span>${x.t||x.n}</span><i></i><b>${x.m?x.m+' mio €':'ni ocene'}</b></li>`).join('');
+  if(n>cekN||c>costN){
+    const cd=deck.getBoundingClientRect(),sx=cd.left+cd.width/2-15,sy=cd.top+cd.height*.4;
+    if(n>cekN)fly(Math.min(10,n-cekN),sx,sy,...mid($('pile')));
+    if(c>costN){const [hx,hy]=mid($('hole'));small()?fly(5,sx,sy,hx,hy,n>cekN?250:0):fly(5,hx,Math.max(10,hy-190),hx,hy,n>cekN?250:0);}
+  }
+  cekN=n;costN=c;seenK=now;
 }
 let cRaf=0;
 function countTo(t){
@@ -354,7 +464,6 @@ function drag(el){
     el.style.transform=`translate(${dx}px,${Math.abs(dx)*.04}px) rotate(${dx*.06}deg)`;
     const k=Math.min(1,Math.abs(dx)/90);
     el.querySelector('.mk.da').style.opacity=dx>0?k:0;el.querySelector('.mk.ne').style.opacity=dx<0?k:0;
-    $('sideDa').style.opacity=dx>0?.1+k*.8:.1;$('sideNe').style.opacity=dx<0?.1+k*.8:.1;
   };
   el.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;t0=performance.now();el.classList.add('drag');try{el.setPointerCapture(e.pointerId);}catch(_){}});
   el.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;set();});
@@ -374,7 +483,6 @@ function answer(yes){
   const off=(innerWidth/2+el.offsetWidth)*(yes?1:-1);
   requestAnimationFrame(()=>{el.style.transform=`translate(${off}px,40px) rotate(${yes?26:-26}deg)`;});
   setTimeout(()=>{
-    $('sideDa').style.opacity=$('sideNe').style.opacity='';
     if(!started){started=true;fb(null);}
     else{
       const q=open()[0];A[q.id]=yes;hist.push(q.id);
@@ -389,7 +497,9 @@ function fb(q,yes){
   if(!q){f.classList.remove('on');f.innerHTML='';return;}
   const val=yes?(q.v?eur(q.v):q.m||(q.hide?'':'0 €')):(q.nx?'':'0 €'),zero=!yes||(!q.v&&!q.m)||q.m==='⚠';
   f.classList.toggle('zero',zero);
-  f.innerHTML=(val?`<b>${val}</b>`:'')+`<span>${(yes?q.y:q.x).replace(/ (%|€)/g,'\u00a0$1')}</span>`;
+  const nw=seen().filter(x=>!seenK.includes(x.k)),lc=t=>/^[A-ZČŠŽ][a-zčšž]/.test(t)&&!/^Airbnb/.test(t)?t[0].toLowerCase()+t.slice(1):t;
+  const st=nw.length?'<em>Državo stane: '+nw.map(x=>lc(x.t||x.n)+' <u>'+(x.m?x.m+' mio €':'ni ocene')+'</u>').join(', ')+'.</em>':'';
+  f.innerHTML=(val?`<b>${val}</b>`:'')+`<span>${((yes?q.y:q.x)+st).replace(/ (%|€|mio)/g,'\u00a0$1')}</span>`;
   f.classList.add('on');
 }
 function undo(){
@@ -416,6 +526,11 @@ function finish(){
   yes.sort((a,b)=>(b.v||(b.m?.5:0))-(a.v||(a.m?.5:0)));
   $('rows').innerHTML=yes.map(q=>`<div class="rl${q.v||q.m?'':' z'}"><span>${q.n}${q.s?` <small>(${q.s})</small>`:''}</span><i class="d"></i><span class="n">${q.v?eur(q.v):q.m||'0 €'}</span></div>`).join('')||'<div class="rl z"><span>Nič od naštetega</span><i class="d"></i><span class="n">0 €</span></div>';
   $('rTot').textContent=$('cYou').textContent=t?eur(t):'0 €';
+  const n=Math.floor(t/CEK);pile($('pileR'),n,0);$('rCek').textContent=cekW(n);$('rCek').closest('.ceks').hidden=!n;
+  const mx=Math.max(...M.map(x=>x.m||0));
+  $('ctB').innerHTML=M.slice().sort((a,b)=>(b.m||0)-(a.m||0)).map(x=>{const y=yours(x.k),yq=Q.find(q=>q.k===x.k&&A[q.id]&&!q.v&&q.m);
+    return `<tr class="${y||yq?'y':''}"><td>${x.n}</td><td class="${x.m?'':'z'}"><b>${x.m?x.m+' mio €':'ni ocene'}</b>${x.m?`<span class="br2" style="width:${(x.m/mx*100).toFixed(0)}%"></span>`:''}</td><td class="${y||yq?'':'z'}"><b>${y?eur(y):yq?yq.m:'0 €'}</b></td></tr>`;}).join('');
+  $('ctT').textContent=t?eur(t):'0 €';
   document.body.classList.add('done');
   scrollTo(0,0);$('rH').focus({preventScroll:true});
   const max=Math.max(BR,t);
@@ -423,7 +538,7 @@ function finish(){
   setTimeout(()=>{$('wYou').style.width=t/max*100+'%';$('wDv').style.width=DV/max*100+'%';$('wBr').style.width=BR/max*100+'%';},250);
   if(window.plausible)plausible('Kalkulator konec');
 }
-$('again').addEventListener('click',()=>{A={};hist=[];started=false;shown=0;fb(null);document.body.classList.remove('done');scrollTo(0,0);draw();});
+$('again').addEventListener('click',()=>{A={};hist=[];started=false;shown=0;cekN=0;costN=0;seenK=[];fb(null);document.body.classList.remove('done');scrollTo(0,0);draw();});
 let sT=0;
 $('shareRes').addEventListener('click',async()=>{
   const t=total(),url=location.href.split('#')[0],txt=`Interventni zakon mi prinese ${t?fmt(t)+' €':'0 €'}. Blažu Brodnjaku 197.256 €. Koliko pa tebi?`;
@@ -432,6 +547,7 @@ $('shareRes').addEventListener('click',async()=>{
   const c=$('resCopied');c.innerHTML=ok?'<b>Rezultat je kopiran</b><span>– prilepi ga, kamor želiš.</span>':`<b>Deli s prijatelji</b><span>${url}</span>`;
   c.classList.add('on');clearTimeout(sT);sT=setTimeout(()=>c.classList.remove('on'),4500);
 });
+let wasSm=small();addEventListener('resize',()=>{if(small()!==wasSm){wasSm=small();pile($('pile'),cekN,cekN);hole(costN/MT);}});
 draw();
 })();
 </script>
