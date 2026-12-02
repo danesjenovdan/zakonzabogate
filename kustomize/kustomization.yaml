@@ -8,4 +8,4 @@ resources:
 images:
   - name: zakonzabogate
     newName: rg.fr-par.scw.cloud/djnd/zakonzabogate
-    newTag: '19a5cf7e0b0b018b97b93b190058c45d860849dc'
+    newTag: '2a3de50fdeaa8b8fbebd9a8e96fa7b5e7bf2066c'
