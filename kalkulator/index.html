@@ -467,7 +467,7 @@ const deck=$('deck');
 function cardEl(q,cls){
   const el=document.createElement('div');el.className='card '+cls;
   if(!q)el.classList.add('cover');
-  el.innerHTML=(q?`<div class="art">${ART[q.id]}</div><div class="tx"><h2>${q.q}</h2>${q.h?`<p>${q.h}</p>`:''}</div>`:`<div class="art">${ART.cover}<h1>Najbolj preprost kalkulator, <em>kaj ti prinese interventni zakon!</em></h1></div><div class="tx"><p>Samo <b>DA</b> ali <b>NE</b>. Odgovori na nekaj kratkih vprašanj in izveš.</p></div>`)+`<span class="mk da" aria-hidden="true">${q?'DA':'GREMO'}</span><span class="mk ne" aria-hidden="true">${q?'NE':'GREMO'}</span>`;
+  el.innerHTML=(q?`<div class="art">${ART[q.id]}</div><div class="tx"><h2>${q.q}</h2>${q.h?`<p>${q.h}</p>`:''}</div>`:`<div class="art">${ART.cover}<h1>Najbolj preprost kalkulator: <em>kaj ti prinese interventni zakon</em></h1></div><div class="tx"><p>Samo <b>DA</b> ali <b>NE</b>. Odgovori na nekaj kratkih vprašanj in izveš.</p></div>`)+`<span class="mk da" aria-hidden="true">${q?'DA':'GREMO'}</span><span class="mk ne" aria-hidden="true">${q?'NE':'GREMO'}</span>`;
   if(cls==='top'){drag(el);}else el.setAttribute('aria-hidden','true');
   return el;
 }
