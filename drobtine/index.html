@@ -17,7 +17,6 @@ if (/(^|\.)zakonzabogate\.si$/.test(location.hostname)) {
   document.head.appendChild(ps);
 }
 </script>
-<meta name="robots" content="noindex"><!-- testna objava: odstrani ob povezavi z vstopne strani -->
 <link rel="icon" href="../assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
@@ -26,14 +25,15 @@ if (/(^|\.)zakonzabogate\.si$/.test(location.hostname)) {
 <meta property="og:title" content="Drobtine z bogatinove mize">
 <meta property="og:description" content="Mini igra: s kapo lovi drobtine z bogatinove mize, preden te požre proračunska luknja. Referendum 6. decembra — glasuj PROTI.">
 <meta property="og:url" content="https://zakonzabogate.si/drobtine/">
-<meta property="og:image" content="https://zakonzabogate.si/og-zakon.png">
+<meta property="og:image" content="https://zakonzabogate.si/og-drobtine.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mini igra Drobtine z bogatinove mize: s kapo lovi drobtine, preden te požre proračunska luknja.">
 <meta property="og:locale" content="sl_SI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Drobtine z bogatinove mize">
 <meta name="twitter:description" content="Mini igra: lovi drobtine z bogatinove mize, preden te požre proračunska luknja.">
-<meta name="twitter:image" content="https://zakonzabogate.si/og-zakon.png">
+<meta name="twitter:image" content="https://zakonzabogate.si/og-drobtine.png">
 <link href="../assets/css/fonts.css" rel="stylesheet">
 <link href="../assets/css/zzb.css" rel="stylesheet">
 <style>
@@ -1148,15 +1148,16 @@ function draw(){
 }
 
 /* ---------- namizje: legenda, zbrani priboljški, rekord ---------- */
-function legend(){
-  document.querySelectorAll('canvas[data-it]').forEach(c=>{
-    const parts=c.dataset.it.split(':'), type=parts[0], px=40, k=Math.min(3,(window.devicePixelRatio||1)*1.5);
-    c.width=c.height=Math.round(px*k);
-    ctx=c.getContext('2d'); ctx.setTransform(k,0,0,k,0,0); ctx.translate(px/2,px/2);
-    const sc=type==='pu'?.94:type==='crumb'?2.2:type==='cigar'?1.2:type==='chunk'||type==='coin'?1.45:1.02; ctx.scale(sc,sc);
-    drawItem({type,kind:parts[1],x:0,y:0,rot:type==='fork'?0:.22,v:0,t:0,ph:0,r:DEF[type].r,bad:!!DEF[type].bad});
-  });
+function iconTo(c,type,kind,px){     // nariše padajoči predmet na dano platno (legenda, pregledne strani)
+  const k=Math.min(3,(window.devicePixelRatio||1)*1.5);
+  c.width=c.height=Math.round(px*k);
+  ctx=c.getContext('2d'); ctx.setTransform(k,0,0,k,0,0); ctx.translate(px/2,px/2);
+  const sc=(type==='pu'?.94:type==='crumb'?2.2:type==='cigar'?1.2:type==='chunk'||type==='coin'?1.45:1.02)*px/40; ctx.scale(sc,sc);
+  drawItem({type,kind,x:0,y:0,rot:type==='fork'?0:.22,v:0,t:0,ph:0,r:DEF[type].r,bad:!!DEF[type].bad});
   ctx=mainCtx;
+}
+function legend(){
+  document.querySelectorAll('canvas[data-it]').forEach(c=>{const it=c.dataset.it.split(':'); iconTo(c,it[0],it[1],40);});
 }
 function perkUI(){
   const own=PERKS.filter(p=>P.n[p.k]);
@@ -1218,7 +1219,7 @@ legend(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=
 addEventListener('load',fitSides);
 
 // za preizkušanje (samo lokalno): DROBTINE.sim(sekunde) zavrti igro naprej brez čakanja
-if(/^(localhost|127\.|\[::1\])/.test(location.hostname)) window.DROBTINE={st,pl,PERKS,choose,get items(){return items},get cfg(){return cfg},get P(){return P},sim(s,each){for(let i=0;i<s*60;i++){if(each)each();if(st.hitStop>0)st.hitStop=0;update(1/60);}draw();},startGame,showCards,eaten,bite,spawn};
+if(/^(localhost|127\.|\[::1\])/.test(location.hostname)) window.DROBTINE={st,pl,PERKS,PU,DEF,HODI,icon:iconTo,choose,get items(){return items},get cfg(){return cfg},get P(){return P},sim(s,each){for(let i=0;i<s*60;i++){if(each)each();if(st.hitStop>0)st.hitStop=0;update(1/60);}draw();},startGame,showCards,eaten,bite,spawn};
 })();
 </script>
 </body>

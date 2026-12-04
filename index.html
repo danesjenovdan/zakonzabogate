@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zakon za bogate — komu v resnici koristi interventni zakon?</title>
-<meta name="description" content="Interaktivne izkušnje o interventnem zakonu (ZIURS): poišči Brodnjakovo kapico, spoznaj dr. Dvoživko, izračunaj, kaj prinese tebi. Referendum 6. decembra — glasuj PROTI.">
+<meta name="description" content="Interaktivne izkušnje o interventnem zakonu (ZIURS): poišči Brodnjakovo kapico, spoznaj dr. Dvoživko, izračunaj, kaj prinese tebi, in ulovi drobtine z bogatinove mize. Referendum 6. decembra — glasuj PROTI.">
 <!-- Plausible: naloži se samo na zakonzabogate.si (ne na github.io ali localhost) -->
 <script>
 window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
@@ -47,17 +47,18 @@ if (/(^|\.)zakonzabogate\.si$/.test(location.hostname)) {
 .pick-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
 .pick h1{font-size:clamp(34px,5.4vw,62px);margin-top:16px}
 .pick-head p{max-width:34ch;color:#3d3456}
-.exps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,28px);align-items:stretch}
+.exps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2vw,24px);align-items:stretch}
 .exp{position:relative;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);text-decoration:none;border-radius:28px;overflow:hidden;
   box-shadow:0 0 0 3px var(--ink),-9px 11px 0 var(--ink);transition:transform .3s cubic-bezier(.2,1.5,.4,1),box-shadow .3s cubic-bezier(.2,1.5,.4,1)}
-.exp:nth-child(1){transform:rotate(-1deg)} .exp:nth-child(2){transform:rotate(.8deg)} .exp:nth-child(3){transform:rotate(-.6deg)}
+.exp:nth-child(1){transform:rotate(-1deg)} .exp:nth-child(2){transform:rotate(.8deg)} .exp:nth-child(3){transform:rotate(-.6deg)} .exp:nth-child(4){transform:rotate(.7deg)}
 a.exp:hover{transform:translate(2px,-3px) rotate(0);box-shadow:0 0 0 3px var(--ink),-12px 15px 0 var(--ink)}
 a.exp:active{transform:translate(-7px,9px);box-shadow:0 0 0 3px var(--ink),0 0 0 var(--ink);transition-duration:.08s}
 .thumb{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:3px solid var(--ink)}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.exp .body{flex:1;display:flex;flex-direction:column;padding:22px 24px 24px}
-.exp h3{font:900 clamp(26px,2.8vw,34px)/.95 var(--disp);text-transform:uppercase}
-.exp p{margin-top:10px;font-size:16px;color:#3d3456;flex:1}
+.exp .body{flex:1;display:flex;flex-direction:column;padding:18px 18px 20px}
+.exp h3{font:900 23px/.98 var(--disp);text-transform:uppercase}
+.exp p{margin-top:9px;font-size:15px;line-height:1.42;color:#3d3456;flex:1}
+.exp .meta{margin-top:18px}
 .exp .meta{display:flex;margin-top:22px}
 .exp .go{flex:1;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 12px 14px 20px!important;font-size:15px!important;background:var(--ink);color:var(--paper);border-radius:99px;padding:9px 10px 9px 16px;font:700 13px/1 var(--text);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .exp .go b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:15px;transition:transform .3s}
@@ -83,8 +84,13 @@ a.exp:hover .go b{transform:translateX(3px)}
 .btn.fl{background:var(--ink);color:var(--paper);text-transform:none;letter-spacing:.02em;font-size:15px;box-shadow:-5px 6px 0 rgba(30,22,56,.35)}
 .btn.fl b{background:var(--gold);color:var(--ink)}
 .btn.fl svg{width:20px;height:20px}
-@media (max-width:900px){
-  .exps{grid-template-columns:1fr 1fr}
+/* štiri kartice: pod 1040 px po dve v vrsti, z večjimi črkami */
+@media (max-width:1040px){
+  .exps{grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,28px)}
+  .exp .body{padding:22px 24px 24px}
+  .exp h3{font-size:clamp(26px,3.6vw,34px);line-height:.95}
+  .exp p{font-size:16px;margin-top:10px}
+  .exp .meta{margin-top:22px}
 }
 @media (max-width:720px){
   .vgrid{grid-template-columns:1fr 1fr;gap:14px}
@@ -176,6 +182,16 @@ a.exp:hover .go b{transform:translateX(3px)}
           <h3>Kaj ti prinese interventni zakon?</h3>
           <p>Najbolj preprost kalkulator. Samo DA ali NE. Povleci kartice in izvedi.</p>
           <div class="meta"><span class="go">Začni <b>→</b></span></div>
+        </div>
+      </a>
+      <a class="exp" href="drobtine/">
+        <div class="thumb">
+          <svg id="thumbG" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="250" fill="#4632B5"/></svg>
+        </div>
+        <div class="body">
+          <h3>Drobtine z bogatinove mize</h3>
+          <p>Mini igra. S kapo lovi drobtine, izogibaj se računom in pazi, da te ne požre proračunska luknja.</p>
+          <div class="meta"><span class="go">Igraj <b>→</b></span></div>
         </div>
       </a>
     </div>
@@ -291,6 +307,40 @@ a.exp:hover .go b{transform:translateX(3px)}
 <script src="assets/js/zzb.js"></script>
 <script>document.querySelectorAll('.vid video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('.vid video').forEach(o=>{if(o!==v)o.pause();})));</script>
 <script>
+// prizor igre Drobtine: miza z družino, padajoče drobtine, lik s kapo, tla z luknjo
+function drobScene(o){
+  const {W,H,ty,s,hw,fy,hl,hr,px,id}=o, u=s/.3, BGC='#4C3ABC', f1=v=>v.toFixed(1);
+  const pc=pal('sil',BGC); pc.band='#E5603A'; pc.cigTip='#E5603A';
+  const cut=m=>`<g stroke="${BGC}" stroke-width="14" stroke-linejoin="round">${m}</g>${m}`;
+  const fig=(m,gx,dy,k)=>`<g transform="translate(${f1(W/2+(gx-180)/168*hw)} ${f1(ty+dy*u)}) scale(${s*k})">${cut(m)}</g>`;
+  let rays='';for(let i=0;i<24;i+=2){const a=i*15*Math.PI/180,b=(i+1)*15*Math.PI/180,R=W+H;rays+=`M0 0 L${(Math.cos(a)*R).toFixed(0)} ${(Math.sin(a)*R).toFixed(0)} L${(Math.cos(b)*R).toFixed(0)} ${(Math.sin(b)*R).toFixed(0)}Z`;}
+  const n=Math.round(hw/(8*u)), r=hw/n; let cloth=`M${W/2-hw} ${ty} H${W/2+hw} V${f1(ty+21*u)}`; for(let i=0;i<n;i++)cloth+=`a${f1(r)} ${f1(r)} 0 0 1 ${f1(-2*r)} 0`; cloth+='Z';
+  const y0=ty+40*u, y1=fy-80*u, gl=hl, gr=W-hr;
+  const at=(fx,fyy)=>[f1(gl+10+fx*(gr-gl-20)),f1(y0+fyy*(y1-y0))];
+  const crumb=(fx,fyy,k,col)=>{const [x,y]=at(fx,fyy);return `<path transform="translate(${x} ${y}) rotate(${Math.round(fx*300)}) scale(${f1(u*1.6*(k||1))})" d="M-4 -2 L-1 -4.5 L3 -3.5 L4.5 1 L1 4.5 L-3.5 3 Z" fill="${col||'#F2C64A'}" stroke="#1E1638" stroke-width="1.3" stroke-linejoin="round"/>`;};
+  const [bx,by]=at(o.bill[0],o.bill[1]), [cx,cy]=at(o.coin[0],o.coin[1]);
+  let teeth='';for(let y=fy+3*u;y<H+14*u;y+=13*u){teeth+=`M${gl-1} ${f1(y)} L${f1(gl+7*u)} ${f1(y+6.5*u)} L${gl-1} ${f1(y+13*u)}Z M${gr+1} ${f1(y)} L${f1(gr-7*u)} ${f1(y+6.5*u)} L${gr+1} ${f1(y+13*u)}Z`;}
+  let lines='';for(let y=fy+15*u;y<H;y+=13*u)lines+=`M${gl} ${f1(y)} H${gr}`;
+  const limb=(a,b,c,d,w)=>`<path d="M${a} ${b} L${c} ${d}" stroke="#1E1638" stroke-width="${w+4.6}" stroke-linecap="round"/><path d="M${a} ${b} L${c} ${d}" stroke="#FBF6E8" stroke-width="${w}" stroke-linecap="round"/>`;
+  const pile=[-.62,-.31,0,.31,.62].map((k,i)=>`<circle cx="${f1(k*20)}" cy="${f1(-3-(1-k*k)*3-(i%2)*1.6)}" r="3.1" fill="#F2C64A" stroke="#1E1638" stroke-width="1.3"/>`).join('');
+  return `<rect width="${W}" height="${H}" fill="#4632B5"/><g transform="translate(${W/2} ${f1(ty-36*u)})"><path d="${rays}" fill="#5240C4"/></g>
+    <clipPath id="${id}"><rect x="-20" y="-20" width="${W+40}" height="${f1(ty+30*u)}"/></clipPath>
+    ${o.fam===false?'':`<g clip-path="url(#${id})">${fig(poodle(pc),30,0,.87)}${fig(mother(pc),88,58,.9)}${fig(father(pc),180,64,1)}${fig(son(pc),262,30,.9)}${fig(daughter(pc),318,24,.9)}</g>`}
+    <rect x="-10" y="${f1(ty+24*u)}" width="${W+20}" height="${f1(14*u)}" fill="#141118"/>
+    <path d="${cloth}" fill="#FBF6E8" stroke="#1E1638" stroke-width="${f1(2.5*u)}" stroke-linejoin="round"/>
+    <rect x="-10" y="${fy}" width="${W+20}" height="${H-fy+10}" fill="#1E1638"/>
+    <rect x="${gl}" y="${fy}" width="${gr-gl}" height="${H-fy+10}" fill="#E2EAF1"/><path d="${lines}" stroke="#C2D1DF" stroke-width="${f1(1.3*u)}" fill="none"/>
+    <text x="${f1((gl+gr)/2)}" y="${f1(fy+41*u)}" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="${f1(24*u)}" fill="#1E1638" fill-opacity=".2">SOCIALNA DRŽAVA</text>
+    <path d="${teeth}" fill="#1E1638"/><rect x="${gl}" y="${f1(fy-1.5*u)}" width="${gr-gl}" height="${f1(4*u)}" fill="#1E1638"/>
+    ${o.crumbs.map(c=>crumb(c[0],c[1],c[2],c[3])).join('')}
+    <g transform="translate(${cx} ${cy}) scale(${f1(u*1.25)})"><circle r="10" fill="#EDB92E" stroke="#1E1638" stroke-width="2"/><circle r="6.8" fill="#F2C64A" stroke="#1E1638" stroke-width="1.2"/><text y="3.6" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="10" fill="#1E1638">€</text></g>
+    <g transform="translate(${bx} ${by}) rotate(-16) scale(${f1(u*1.15)})"><circle r="18.5" fill="none" stroke="#E5603A" stroke-width="2" stroke-dasharray="4 4"/><path d="M-9 -12 H9 V10 L6 12.5 L3 10 L0 12.5 L-3 10 L-6 12.5 L-9 10 Z" fill="#FBF6E8" stroke="#1E1638" stroke-width="2" stroke-linejoin="round"/><rect x="-8" y="-11" width="16" height="5.5" fill="#E5603A"/><rect x="-5.5" y="-1.5" width="11" height="1.5" fill="#1E1638"/><rect x="-5.5" y="2" width="11" height="1.5" fill="#1E1638"/><rect x="-5.5" y="5.5" width="6.5" height="1.5" fill="#1E1638"/></g>
+    <g transform="translate(${px} ${fy}) scale(${f1(u)})"><ellipse cx="0" cy="1.5" rx="17" ry="3.2" fill="#1E1638" fill-opacity=".2"/>
+      ${limb(-5,-20,-9,-2.5,5.5)}${limb(5,-20,9,-2.5,5.5)}${limb(-8,-37,-16,-62,4.5)}${limb(8,-37,16,-62,4.5)}
+      <path d="M-9 -41 H9 L11 -18 H-11 Z" fill="#FBF6E8" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><circle cx="0" cy="-50" r="8.6" fill="#FBF6E8" stroke="#1E1638" stroke-width="2.4"/><circle cx="-1.4" cy="-51" r="1.2" fill="#1E1638"/><circle cx="4.6" cy="-51" r="1.2" fill="#1E1638"/>
+      <g transform="translate(0 -78)"><path d="M29 -1.5 Q44 -3.5 45 2 Q38 5.5 28 5.5 Z" fill="#B3A2F0" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><path d="M-32 0 C-30.7 23 30.7 23 32 0 Z" fill="#B3A2F0" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><ellipse rx="32" ry="3.3" fill="#1E1638"/><circle cy="17.4" r="2.3" fill="#1E1638"/>${pile}</g></g>`;
+}
+document.getElementById('thumbG').innerHTML=drobScene({W:400,H:250,ty:-30,s:.42,hw:230,fy:212,hl:66,hr:50,px:206,id:'clipG',fam:false,bill:[.12,.42],coin:[.9,.3],crumbs:[[.3,.12],[.44,.5,1.1,'#F7DC8A'],[.56,.2],[.66,.62,1.1],[.74,.06,1,'#F7DC8A'],[.34,.8]]});
 // žarki v sličici kapice
 (function(){
   let d='';for(let i=0;i<24;i+=2){const a=(i*15-90)*Math.PI/180,b=((i+1)*15-90)*Math.PI/180;d+=`M0 0 L${(Math.cos(a)*600).toFixed(0)} ${(Math.sin(a)*600).toFixed(0)} L${(Math.cos(b)*600).toFixed(0)} ${(Math.sin(b)*600).toFixed(0)}Z`;}
