@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>OG slike strani — Zakon za bogate</title>
-<!-- Predloga za OG slike (1200 × 630): ?p=zakon (vstopna stran) | ?p=dvozivka -->
+<!-- Predloga za OG slike (1200 × 630): ?p=zakon (vstopna stran) | ?p=dvozivka | ?p=drobtine -->
 <link href="assets/css/fonts.css" rel="stylesheet">
 <style>
 :root{--cream:#F3EAD3;--paper:#FBF6E8;--ink:#1E1638;--violet:#4632B5;--lav:#B3A2F0;--gold:#EDB92E;--coral:#E5603A;--pink:#F2D9CF}
@@ -45,6 +45,14 @@ svg.art{position:absolute;right:0;top:0;width:620px;height:630px}
 .dvozivka .rcp{position:absolute;left:60px;bottom:110px;background:var(--paper);border-radius:6px;padding:14px 20px;transform:rotate(-1.5deg);box-shadow:0 0 0 4px var(--ink),-8px 9px 0 var(--ink);font:600 22px/1.25 'Rubik';display:flex;gap:18px;align-items:baseline}
 .dvozivka .rcp b{font:900 44px/1 'Archivo'}
 .dvozivka .rcp span{font-size:18px;color:#6b6180;max-width:180px;line-height:1.15}
+/* Drobtine (mini igra) */
+.drobtine{background:var(--cream);color:var(--ink)}
+.drobtine .left{top:70px;width:640px}
+.drobtine h1{font-size:78px}
+.drobtine h1 em{display:block;color:var(--violet);font-size:.62em;line-height:1.02;margin-top:10px}
+.drobtine .sub{max-width:560px}
+.gcard{position:absolute;right:86px;top:36px;width:360px;height:554px;border-radius:28px;overflow:hidden;transform:rotate(2.5deg);box-shadow:0 0 0 5px var(--ink),-14px 16px 0 var(--ink)}
+.gcard svg{display:block;width:100%;height:100%}
 .chip{position:absolute;right:28px;top:24px;z-index:4;background:var(--ink);color:var(--paper);border-radius:99px;padding:10px 18px 9px;font:700 16px/1 'Rubik';letter-spacing:.1em;text-transform:uppercase}
 .chip i{font-style:normal;color:var(--gold)}
 </style>
@@ -65,7 +73,49 @@ const KLIN=`<g><rect x="-115" y="-190" width="230" height="190" fill="#EDB92E" s
 const PILE=()=>{const PX=[-84,-50,-16,18,52,86],H=[3,6,10,12,8,4];let o='';for(const j of [0,5,1,4,2,3])for(let k=0;k<H[j];k++){const x=PX[j]+((j*7+k*13)%5-2)*1.1,y=-7-k*8.2;o+=`<path d="M${x-20} ${y} v7 a20 6.5 0 0 0 40 0 v-7 Z" fill="#D9A21F" stroke="#1E1638" stroke-width="2.6"/><path d="M${x-12} ${y+6} v5 M${x-4} ${y+7} v5 M${x+4} ${y+7} v5 M${x+12} ${y+6} v5" stroke="#9C7212" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="20" ry="6.5" fill="#F2C64A" stroke="#1E1638" stroke-width="2.6"/>`;if(k===H[j]-1)o+=`<ellipse cx="${x}" cy="${y}" rx="13" ry="4" fill="none" stroke="#C8901A" stroke-width="1.6"/>`;}return o+`<g transform="translate(-112 0) rotate(-12)"><circle cx="0" cy="-26" r="25" fill="#EDB92E" stroke="#1E1638" stroke-width="3"/><circle cx="0" cy="-26" r="18" fill="none" stroke="#9C7212" stroke-width="2"/><text x="0" y="-17" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="26" fill="#1E1638">€</text></g>`;};
 const rays=(n,r)=>{let d='';for(let i=0;i<n;i+=2){const a=(i*360/n)*Math.PI/180,b=((i+1)*360/n)*Math.PI/180;d+=`M0 0 L${(Math.cos(a)*r).toFixed(0)} ${(Math.sin(a)*r).toFixed(0)} L${(Math.cos(b)*r).toFixed(0)} ${(Math.sin(b)*r).toFixed(0)}Z`;}return d;};
 
-if(p==='dvozivka'){
+// prizor igre Drobtine: miza z družino, padajoče drobtine, lik s kapo, tla z luknjo
+function drobScene(o){
+  const {W,H,ty,s,hw,fy,hl,hr,px,id}=o, u=s/.3, BGC='#4C3ABC', f1=v=>v.toFixed(1);
+  const pc=pal('sil',BGC); pc.band='#E5603A'; pc.cigTip='#E5603A';
+  const cut=m=>`<g stroke="${BGC}" stroke-width="14" stroke-linejoin="round">${m}</g>${m}`;
+  const fig=(m,gx,dy,k)=>`<g transform="translate(${f1(W/2+(gx-180)/168*hw)} ${f1(ty+dy*u)}) scale(${s*k})">${cut(m)}</g>`;
+  let rays='';for(let i=0;i<24;i+=2){const a=i*15*Math.PI/180,b=(i+1)*15*Math.PI/180,R=W+H;rays+=`M0 0 L${(Math.cos(a)*R).toFixed(0)} ${(Math.sin(a)*R).toFixed(0)} L${(Math.cos(b)*R).toFixed(0)} ${(Math.sin(b)*R).toFixed(0)}Z`;}
+  const n=Math.round(hw/(8*u)), r=hw/n; let cloth=`M${W/2-hw} ${ty} H${W/2+hw} V${f1(ty+21*u)}`; for(let i=0;i<n;i++)cloth+=`a${f1(r)} ${f1(r)} 0 0 1 ${f1(-2*r)} 0`; cloth+='Z';
+  const y0=ty+40*u, y1=fy-80*u, gl=hl, gr=W-hr;
+  const at=(fx,fyy)=>[f1(gl+10+fx*(gr-gl-20)),f1(y0+fyy*(y1-y0))];
+  const crumb=(fx,fyy,k,col)=>{const [x,y]=at(fx,fyy);return `<path transform="translate(${x} ${y}) rotate(${Math.round(fx*300)}) scale(${f1(u*1.6*(k||1))})" d="M-4 -2 L-1 -4.5 L3 -3.5 L4.5 1 L1 4.5 L-3.5 3 Z" fill="${col||'#F2C64A'}" stroke="#1E1638" stroke-width="1.3" stroke-linejoin="round"/>`;};
+  const [bx,by]=at(o.bill[0],o.bill[1]), [cx,cy]=at(o.coin[0],o.coin[1]);
+  let teeth='';for(let y=fy+3*u;y<H+14*u;y+=13*u){teeth+=`M${gl-1} ${f1(y)} L${f1(gl+7*u)} ${f1(y+6.5*u)} L${gl-1} ${f1(y+13*u)}Z M${gr+1} ${f1(y)} L${f1(gr-7*u)} ${f1(y+6.5*u)} L${gr+1} ${f1(y+13*u)}Z`;}
+  let lines='';for(let y=fy+15*u;y<H;y+=13*u)lines+=`M${gl} ${f1(y)} H${gr}`;
+  const limb=(a,b,c,d,w)=>`<path d="M${a} ${b} L${c} ${d}" stroke="#1E1638" stroke-width="${w+4.6}" stroke-linecap="round"/><path d="M${a} ${b} L${c} ${d}" stroke="#FBF6E8" stroke-width="${w}" stroke-linecap="round"/>`;
+  const pile=[-.62,-.31,0,.31,.62].map((k,i)=>`<circle cx="${f1(k*20)}" cy="${f1(-3-(1-k*k)*3-(i%2)*1.6)}" r="3.1" fill="#F2C64A" stroke="#1E1638" stroke-width="1.3"/>`).join('');
+  return `<rect width="${W}" height="${H}" fill="#4632B5"/><g transform="translate(${W/2} ${f1(ty-36*u)})"><path d="${rays}" fill="#5240C4"/></g>
+    <clipPath id="${id}"><rect x="-20" y="-20" width="${W+40}" height="${f1(ty+30*u)}"/></clipPath>
+    ${o.fam===false?'':`<g clip-path="url(#${id})">${fig(poodle(pc),30,0,.87)}${fig(mother(pc),88,58,.9)}${fig(father(pc),180,64,1)}${fig(son(pc),262,30,.9)}${fig(daughter(pc),318,24,.9)}</g>`}
+    <rect x="-10" y="${f1(ty+24*u)}" width="${W+20}" height="${f1(14*u)}" fill="#141118"/>
+    <path d="${cloth}" fill="#FBF6E8" stroke="#1E1638" stroke-width="${f1(2.5*u)}" stroke-linejoin="round"/>
+    <rect x="-10" y="${fy}" width="${W+20}" height="${H-fy+10}" fill="#1E1638"/>
+    <rect x="${gl}" y="${fy}" width="${gr-gl}" height="${H-fy+10}" fill="#E2EAF1"/><path d="${lines}" stroke="#C2D1DF" stroke-width="${f1(1.3*u)}" fill="none"/>
+    <text x="${f1((gl+gr)/2)}" y="${f1(fy+41*u)}" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="${f1(24*u)}" fill="#1E1638" fill-opacity=".2">SOCIALNA DRŽAVA</text>
+    <path d="${teeth}" fill="#1E1638"/><rect x="${gl}" y="${f1(fy-1.5*u)}" width="${gr-gl}" height="${f1(4*u)}" fill="#1E1638"/>
+    ${o.crumbs.map(c=>crumb(c[0],c[1],c[2],c[3])).join('')}
+    <g transform="translate(${cx} ${cy}) scale(${f1(u*1.25)})"><circle r="10" fill="#EDB92E" stroke="#1E1638" stroke-width="2"/><circle r="6.8" fill="#F2C64A" stroke="#1E1638" stroke-width="1.2"/><text y="3.6" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="10" fill="#1E1638">€</text></g>
+    <g transform="translate(${bx} ${by}) rotate(-16) scale(${f1(u*1.15)})"><circle r="18.5" fill="none" stroke="#E5603A" stroke-width="2" stroke-dasharray="4 4"/><path d="M-9 -12 H9 V10 L6 12.5 L3 10 L0 12.5 L-3 10 L-6 12.5 L-9 10 Z" fill="#FBF6E8" stroke="#1E1638" stroke-width="2" stroke-linejoin="round"/><rect x="-8" y="-11" width="16" height="5.5" fill="#E5603A"/><rect x="-5.5" y="-1.5" width="11" height="1.5" fill="#1E1638"/><rect x="-5.5" y="2" width="11" height="1.5" fill="#1E1638"/><rect x="-5.5" y="5.5" width="6.5" height="1.5" fill="#1E1638"/></g>
+    <g transform="translate(${px} ${fy}) scale(${f1(u)})"><ellipse cx="0" cy="1.5" rx="17" ry="3.2" fill="#1E1638" fill-opacity=".2"/>
+      ${limb(-5,-20,-9,-2.5,5.5)}${limb(5,-20,9,-2.5,5.5)}${limb(-8,-37,-16,-62,4.5)}${limb(8,-37,16,-62,4.5)}
+      <path d="M-9 -41 H9 L11 -18 H-11 Z" fill="#FBF6E8" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><circle cx="0" cy="-50" r="8.6" fill="#FBF6E8" stroke="#1E1638" stroke-width="2.4"/><circle cx="-1.4" cy="-51" r="1.2" fill="#1E1638"/><circle cx="4.6" cy="-51" r="1.2" fill="#1E1638"/>
+      <g transform="translate(0 -78)"><path d="M29 -1.5 Q44 -3.5 45 2 Q38 5.5 28 5.5 Z" fill="#B3A2F0" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><path d="M-32 0 C-30.7 23 30.7 23 32 0 Z" fill="#B3A2F0" stroke="#1E1638" stroke-width="2.4" stroke-linejoin="round"/><ellipse rx="32" ry="3.3" fill="#1E1638"/><circle cy="17.4" r="2.3" fill="#1E1638"/>${pile}</g></g>`;
+}
+if(p==='drobtine'){
+  c.innerHTML=`<div class="grain"></div>
+  <div class="gcard"><svg viewBox="0 0 360 554">${drobScene({W:360,H:554,ty:128,s:.3,hw:168,fy:458,hl:54,hr:34,px:206,id:'clipG',bill:[.2,.5],coin:[.78,.5],crumbs:[[.06,.12],[.16,.4,1.1,'#F7DC8A'],[.26,.72],[.36,.2],[.44,.54,1.1],[.5,.86],[.6,.08,1,'#F7DC8A'],[.68,.36],[.8,.62,1.1],[.9,.22],[.95,.8]]})}</svg></div>
+  <div class="left">
+    <div class="kt"><div class="kt-b">Mini igra</div></div>
+    <h1>Drobtine<em>z bogatinove mize</em></h1>
+    <p class="sub">S kapo lovi drobtine, preden te požre proračunska luknja.</p>
+  </div>
+  <div class="foot">6. decembra glasuj <em>PROTI</em></div>`;
+} else if(p==='dvozivka'){
   c.innerHTML=`<div class="grain"></div>
   <svg class="art" viewBox="0 0 620 630">
     <g transform="translate(330 560)"><path d="${rays(48,900)}" fill="#ECCBBE"/></g>
